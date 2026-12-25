@@ -1674,6 +1674,7 @@ function OrderRow(_ref5) {
   var procSt = procById[order.processStatus] || PROC[0];
   var PIcon = procSt.icon;
   var reason = reasonOf(order);
+  var reasonMissing = !!LOST_REASONS[order.processStatus] && !reason;
   var dateStr = fmtDate(order.visitDate, order.visitTime);
   var hasNotes = notes.trim().length > 0;
   var onNotes = function onNotes(v) {
@@ -2026,7 +2027,7 @@ function OrderRow(_ref5) {
       e.stopPropagation();
       setPicker(true);
     },
-    title: procSt.label + (reason ? " · důvod: " + reason.label : ""),
+    title: procSt.label + (reason ? " · důvod: " + reason.label : reasonMissing ? " · důvod chybí" : ""),
     style: {
       position: "relative",
       width: 28,
@@ -2050,9 +2051,9 @@ function OrderRow(_ref5) {
     size: 12,
     color: procSt.color,
     strokeWidth: 2
-  }), reason && React.createElement("span", {
+  }), reasonMissing && React.createElement("span", {
     "aria-hidden": true,
-    style: { position: "absolute", top: -5, right: -5, width: 11, height: 11, borderRadius: "50%", background: C.purple, border: "2px solid " + C.surface, boxSizing: "content-box" }
+    style: { position: "absolute", bottom: 1.5, right: 1.5, width: 6, height: 6, borderRadius: "50%", background: "#fff", border: "1px solid " + procSt.color + "99", boxSizing: "border-box" }
   })), /*#__PURE__*/React.createElement("span", {
     style: {
       flex: 2,
