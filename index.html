@@ -5236,6 +5236,11 @@ function App() {
     _useStateOpenOrder2 = _slicedToArray(_useStateOpenOrder, 2),
     openOrderId = _useStateOpenOrder2[0],
     setOpenOrderId = _useStateOpenOrder2[1];
+  // Den, kdy byla v tomto otevření appky naposled zobrazena záložka „Na řadě“ (jen v paměti, po novém otevření se vynuluje)
+  var _useStateNextSeen = useState(null),
+    _useStateNextSeen2 = _slicedToArray(_useStateNextSeen, 2),
+    nextSeenDay = _useStateNextSeen2[0],
+    setNextSeenDay = _useStateNextSeen2[1];
   useEffect(function () {
     var unsub = auth.onAuthStateChanged(function (u) {
       setUser(u);
@@ -5328,10 +5333,12 @@ function App() {
     setOpenOrderId(o.id);
     setView("orders");
   };
-  var nextCount = buildNext(orders, localToday(), readDue2Threshold()).count;
+  // Červené číslo zmizí po otevření záložky „Na řadě“ a vrátí se s novým otevřením appky (nebo další den)
+  var nextCount = nextSeenDay === localToday() ? 0 : buildNext(orders, localToday(), readDue2Threshold()).count;
   var handleNav = function handleNav(v) {
     setOpenOrderId(null);
     setView(v);
+    if (v === "next") setNextSeenDay(localToday());
     if (window.innerWidth <= 640) setSidebar(false);
     if (v !== "orders") setFilter(null);
   };
