@@ -1673,6 +1673,7 @@ function OrderRow(_ref5) {
   }, [autoOpenId]);
   var procSt = procById[order.processStatus] || PROC[0];
   var PIcon = procSt.icon;
+  var reason = reasonOf(order);
   var dateStr = fmtDate(order.visitDate, order.visitTime);
   var hasNotes = notes.trim().length > 0;
   var onNotes = function onNotes(v) {
@@ -2025,8 +2026,9 @@ function OrderRow(_ref5) {
       e.stopPropagation();
       setPicker(true);
     },
-    title: procSt.label,
+    title: procSt.label + (reason ? " · důvod: " + reason.label : ""),
     style: {
+      position: "relative",
       width: 28,
       height: 28,
       borderRadius: 6,
@@ -2048,6 +2050,9 @@ function OrderRow(_ref5) {
     size: 12,
     color: procSt.color,
     strokeWidth: 2
+  }), reason && React.createElement("span", {
+    "aria-hidden": true,
+    style: { position: "absolute", top: -5, right: -5, width: 11, height: 11, borderRadius: "50%", background: C.purple, border: "2px solid " + C.surface, boxSizing: "content-box" }
   })), /*#__PURE__*/React.createElement("span", {
     style: {
       flex: 2,
@@ -2675,12 +2680,13 @@ function OrderRow(_ref5) {
       flexShrink: 0,
       textDecoration: "none"
     }
-  }, "\uD83D\uDCD0 ", order.planId ? "Otev\u0159\xEDt IQ pl\xE1n" : "Vytvo\u0159it IQ pl\xE1n")), !editMode && /*#__PURE__*/React.createElement(React.Fragment, null, order.processStatus === "cancelled" && React.createElement("div", { style: { marginBottom: 12 } },
+  }, "\uD83D\uDCD0 ", order.planId ? "Otev\u0159\xEDt IQ pl\xE1n" : "Vytvo\u0159it IQ pl\xE1n")), !editMode && /*#__PURE__*/React.createElement(React.Fragment, null, LOST_REASONS[order.processStatus] && React.createElement("div", { style: { marginBottom: 12 } },
     React.createElement("div", { style: { fontSize: 9, fontWeight: 700, color: C.textLight, textTransform: "uppercase", letterSpacing: ".6px", marginBottom: 5 } }, "Důvod ukončení"),
     React.createElement(ReasonButtons, {
-      value: order.lostReason,
-      cols: isMobile ? 2 : 3,
-      onPick: function (id) { saveReason({ lostReason: order.lostReason === id ? null : id }); }
+      status: order.processStatus,
+      value: reason && reason.id,
+      cols: isMobile ? 2 : order.processStatus === "cancelledR" ? 4 : 3,
+      onPick: function (id) { saveReason({ lostReason: reason && reason.id === id ? null : id }); }
     })), /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 9,
@@ -2767,7 +2773,7 @@ function OrderRow(_ref5) {
   }), " Odebrat")))), showPicker && /*#__PURE__*/React.createElement(ProcPicker, {
     current: order.processStatus,
     onChange: function onChange(v) {
-      if (v === "cancelled") return setAskReason(true);
+      if (LOST_REASONS[v]) return setAskReason(v);
       return onUpdate(_objectSpread(_objectSpread({}, order), {}, {
         processStatus: v
       }));
@@ -2777,29 +2783,43 @@ function OrderRow(_ref5) {
     }
   }), askReason && React.createElement(ReasonPicker, {
     name: order.name || "",
-    value: order.lostReason,
+    status: askReason,
+    value: order.processStatus === askReason && reason ? reason.id : null,
     onPick: function (id) {
       setAskReason(false);
-      saveReason({ processStatus: "cancelled", lostReason: id });
+      saveReason({ processStatus: askReason, lostReason: id });
     },
     onSkip: function () {
       setAskReason(false);
-      if (order.processStatus !== "cancelled") saveReason({ processStatus: "cancelled" });
+      if (order.processStatus !== askReason) saveReason({ processStatus: askReason, lostReason: null });
     }
   }));
 }
-// ─── DŮVOD UKONČENÍ (jen u statusu „Ukončeno“, pole lostReason) ────────────────
-var LOST_REASONS = [
-  { id: "price", label: "Cena" },
-  { id: "distrust", label: "Nedůvěra" },
-  { id: "competitor", label: "Konkurence" },
-  { id: "delay", label: "Odklad" },
-  { id: "family", label: "Rodina proti" },
-  { id: "unsuitable", label: "Nevhodnost" }
-];
+// ─── DŮVOD UKONČENÍ (pole lostReason, každý status má vlastní seznam) ──────────
+var LOST_REASONS = {
+  cancelled: [
+    { id: "price", label: "Cena" },
+    { id: "distrust", label: "Nedůvěra" },
+    { id: "competitor", label: "Konkurence" },
+    { id: "unknown", label: "Neznámý" },
+    { id: "family", label: "Rodina proti" },
+    { id: "unsuitable", label: "Nevhodnost" }
+  ],
+  cancelledR: [
+    { id: "money", label: "Peníze" },
+    { id: "family", label: "Rodina proti" },
+    { id: "unknown", label: "Neznámý" },
+    { id: "other", label: "Jiné důvody" }
+  ]
+};
+// Vrátí vyplněný důvod platný pro aktuální status, jinak null. „delay“ = původní název „Odklad“, dnes „Neznámý“.
+function reasonOf(o) {
+  var id = o.lostReason === "delay" ? "unknown" : o.lostReason;
+  return (LOST_REASONS[o.processStatus] || []).filter(function (x) { return x.id === id; })[0] || null;
+}
 function ReasonButtons(props) {
   var e = React.createElement;
-  return e("div", { style: { display: "grid", gridTemplateColumns: "repeat(" + (props.cols || 2) + ",1fr)", gap: 6 } }, LOST_REASONS.map(function (x) {
+  return e("div", { style: { display: "grid", gridTemplateColumns: "repeat(" + (props.cols || 2) + ",1fr)", gap: 6 } }, LOST_REASONS[props.status].map(function (x) {
     var on = props.value === x.id;
     return e("button", {
       key: x.id,
@@ -2819,7 +2839,7 @@ function ReasonPicker(props) {
     style: { background: C.surface, borderRadius: 14, padding: 18, width: "100%", maxWidth: 340, boxShadow: "0 12px 40px rgba(0,0,0,.22)" }
   }, e("div", { style: { fontSize: 15, fontWeight: 800, color: C.text } }, "Proč to nevyšlo?"),
     e("div", { style: { fontSize: 12, color: C.textMid, margin: "2px 0 12px", overflowWrap: "anywhere" } }, props.name),
-    e(ReasonButtons, { value: props.value, onPick: props.onPick }),
+    e(ReasonButtons, { status: props.status, value: props.value, onPick: props.onPick }),
     e("button", {
       onClick: props.onSkip,
       style: { width: "100%", marginTop: 10, minHeight: 40, borderRadius: 8, border: "1px solid " + C.border, background: C.surfaceAlt, color: C.textMid, fontSize: 12, fontWeight: 600, cursor: "pointer" }
@@ -2827,24 +2847,32 @@ function ReasonPicker(props) {
 }
 function LostReasonStats(props) {
   var e = React.createElement;
-  var lost = props.orders.filter(function (o) { return o.processStatus === "cancelled"; });
-  if (lost.length === 0) return null;
-  var rows = LOST_REASONS.map(function (x) {
-    return { id: x.id, label: x.label, count: lost.filter(function (o) { return o.lostReason === x.id; }).length };
-  }).filter(function (x) { return x.count > 0; }).sort(function (a, b) { return b.count - a.count; });
-  var known = rows.reduce(function (n, x) { return n + x.count; }, 0);
-  var max = rows.length ? rows[0].count : 1;
+  var blocks = ["cancelled", "cancelledR"].map(function (status) {
+    var lost = props.orders.filter(function (o) { return o.processStatus === status; });
+    if (lost.length === 0) return null;
+    var color = procById[status].color;
+    var rows = LOST_REASONS[status].map(function (x) {
+      return { id: x.id, label: x.label, count: lost.filter(function (o) { var r = reasonOf(o); return r && r.id === x.id; }).length };
+    }).filter(function (x) { return x.count > 0; }).sort(function (a, b) { return b.count - a.count; });
+    var known = rows.reduce(function (n, x) { return n + x.count; }, 0);
+    var max = rows.length ? rows[0].count : 1;
+    return e("div", { key: status, style: { display: "flex", flexDirection: "column", gap: 8 } },
+      e("div", { style: { display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8, fontSize: 12 } },
+        e("span", { style: { fontWeight: 700, color: color } }, procById[status].label),
+        e("span", { style: { fontSize: 11, color: C.textMid } }, "Důvod vyplněn u " + known + " z " + lost.length)),
+      rows.map(function (x) {
+        return e("div", { key: x.id, style: { display: "flex", alignItems: "center", gap: 10 } },
+          e("div", { style: { fontSize: 11, color: C.textMid, width: 90, flexShrink: 0 } }, x.label),
+          e("div", { style: { flex: 1, height: 18, background: C.surfaceAlt, borderRadius: 4, overflow: "hidden" } },
+            e("div", { style: { width: Math.round(x.count / max * 100) + "%", height: "100%", background: color, borderRadius: 4, opacity: .85 } })),
+          e("div", { style: { width: 28, textAlign: "right", fontSize: 12, fontWeight: 700, color: color, flexShrink: 0 } }, x.count),
+          e("div", { style: { width: 40, textAlign: "right", fontSize: 10, color: C.textMid, flexShrink: 0 } }, Math.round(x.count / known * 100) + " %"));
+      }));
+  }).filter(Boolean);
+  if (blocks.length === 0) return null;
   return e("div", { style: { background: C.surface, border: "1px solid " + C.border, borderRadius: 12, padding: 16 } },
     e("div", { style: { fontSize: 10, fontWeight: 700, color: C.textLight, textTransform: "uppercase", letterSpacing: ".6px", marginBottom: 14 } }, "Proč to nevyšlo · " + props.year),
-    e("div", { style: { display: "flex", flexDirection: "column", gap: 8 } }, rows.map(function (x) {
-      return e("div", { key: x.id, style: { display: "flex", alignItems: "center", gap: 10 } },
-        e("div", { style: { fontSize: 11, color: C.textMid, width: 90, flexShrink: 0 } }, x.label),
-        e("div", { style: { flex: 1, height: 18, background: C.surfaceAlt, borderRadius: 4, overflow: "hidden" } },
-          e("div", { style: { width: Math.round(x.count / max * 100) + "%", height: "100%", background: C.purple, borderRadius: 4, opacity: .85 } })),
-        e("div", { style: { width: 28, textAlign: "right", fontSize: 12, fontWeight: 700, color: C.purple, flexShrink: 0 } }, x.count),
-        e("div", { style: { width: 40, textAlign: "right", fontSize: 10, color: C.textMid, flexShrink: 0 } }, Math.round(x.count / known * 100) + " %"));
-    })),
-    e("div", { style: { fontSize: 11, color: C.textMid, marginTop: rows.length ? 12 : 0 } }, "Důvod vyplněn u " + known + " z " + lost.length + " ukončených zakázek."));
+    e("div", { style: { display: "flex", flexDirection: "column", gap: 18 } }, blocks));
 }
 function StatusChip(_ref8) {
   var s = _ref8.s;
