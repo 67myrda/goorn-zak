@@ -1,0 +1,5244 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>GOORN · Prodejní přehled</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter','Segoe UI',system-ui,sans-serif;background:#EDEAE2}
+input,textarea,button{font-family:inherit}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:#F2EEE6}
+::-webkit-scrollbar-thumb{background:#D8D0BE;border-radius:3px}
+@media print{
+  .no-print{display:none!important}
+  body{background:white!important}
+  #print-area{padding:12px!important}
+  .order-row{break-inside:avoid;page-break-inside:avoid}
+  .print-header{display:block!important;text-align:center;padding:8px 0 16px;font-size:18px;font-weight:800;color:#2A2218}
+}
+.print-header{display:none}
+</style>
+</head>
+<body>
+<div id="loading" style="min-height:100vh;background:#EDEAE2;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;font-family:Inter,sans-serif;">
+  <div style="width:44px;height:44px;border-radius:10px;background:#487A4C;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;">GO</div>
+  <div style="font-size:13px;color:#9C9080;">Načítám GOORN…</div>
+</div>
+<div id="root" style="display:none"></div>
+<div id="error-box" style="display:none;min-height:100vh;background:#EDEAE2;align-items:center;justify-content:center;padding:24px;font-family:Inter,sans-serif;">
+  <div style="background:#FAF7F2;border:1px solid #D8D0BE;border-radius:12px;padding:24px;max-width:400px;width:100%">
+    <div style="font-weight:800;color:#B45252;margin-bottom:8px;">Chyba při načítání</div>
+    <div id="error-msg" style="font-size:12px;color:#685E52;line-height:1.6;word-break:break-all;"></div>
+    <button onclick="location.reload()" style="margin-top:14px;padding:8px 16px;background:#487A4C;color:#fff;border:none;border-radius:7px;font-size:13px;cursor:pointer;">Obnovit stránku</button>
+  </div>
+</div>
+<script>
+window.onerror=function(msg,src,line,col,err){
+  document.getElementById('loading').style.display='none';
+  var eb=document.getElementById('error-box');
+  eb.style.display='flex';
+  document.getElementById('error-msg').textContent=(err?err.toString():msg)+' ('+src+':'+line+')';
+  return false;
+};
+</script>
+<script>
+// Firebase init
+const firebaseConfig={
+  apiKey:"AIzaSyCrmdmdmXlu2P-lOQgeYwFNO1JpIhsm7NE",
+  authDomain:"goorn-prehled-zakazek.firebaseapp.com",
+  projectId:"goorn-prehled-zakazek",
+  storageBucket:"goorn-prehled-zakazek.firebasestorage.app",
+  messagingSenderId:"782644549894",
+  appId:"1:782644549894:web:b6bac82be626c887e0e687",
+  measurementId:"G-NGXWGSJGNC"
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const db=firebase.firestore();
+</script>
+<script>
+(function(){
+"use strict";
+"use strict";
+
+function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+var _excluded = ["size", "color", "strokeWidth", "style"];
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
+function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? c < 3 ? (c > 1 && (G.n = -1), d(c, u)) : G.n = u : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i.return) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
+function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
+function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
+function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
+function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t.return && (u = t.return(), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
+function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
+function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
+function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
+function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
+function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
+function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(r); }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+function _objectWithoutProperties(e, t) { if (null == e) return {}; var o, r, i = _objectWithoutPropertiesLoose(e, t); if (Object.getOwnPropertySymbols) { var n = Object.getOwnPropertySymbols(e); for (r = 0; r < n.length; r++) o = n[r], -1 === t.indexOf(o) && {}.propertyIsEnumerable.call(e, o) && (i[o] = e[o]); } return i; }
+function _objectWithoutPropertiesLoose(r, e) { if (null == r) return {}; var t = {}; for (var n in r) if ({}.hasOwnProperty.call(r, n)) { if (-1 !== e.indexOf(n)) continue; t[n] = r[n]; } return t; }
+var _React = React,
+  useState = _React.useState,
+  useEffect = _React.useEffect,
+  useRef = _React.useRef,
+  useCallback = _React.useCallback;
+
+// ─── DESIGN TOKENS ────────────────────────────────────────────────────────────
+var C = {
+  bg: "#EDEAE2",
+  surface: "#F8F5EF",
+  surfaceAlt: "#F2EEE6",
+  border: "#D8D0BE",
+  borderLight: "#E6E0D4",
+  green: "#487A4C",
+  greenPale: "#D4EDD6",
+  greenBright: "#3A7D3E",
+  greenBrightPale: "#BDE8C0",
+  brown: "#7A6249",
+  brownMid: "#A48B6A",
+  brownPale: "#EDE5D4",
+  orange: "#B67248",
+  orangePale: "#F2E6D8",
+  danger: "#B45252",
+  dangerPale: "#F2E4E4",
+  amber: "#8A7040",
+  amberPale: "#F2EAD6",
+  purple: "#7B5EA7",
+  purplePale: "#EDE8F8",
+  slate: "#5B7A9D",
+  slatePale: "#DCE6EF",
+  text: "#2A2218",
+  textMid: "#685E52",
+  textLight: "#9C9080"
+};
+
+// ─── LUCIDE ICONS (inline SVG) ────────────────────────────────────────────────
+var I = function I(d) {
+  var extra = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : "";
+  return function (_ref) {
+    var _React2;
+    var _ref$size = _ref.size,
+      size = _ref$size === void 0 ? 16 : _ref$size,
+      _ref$color = _ref.color,
+      color = _ref$color === void 0 ? "currentColor" : _ref$color,
+      _ref$strokeWidth = _ref.strokeWidth,
+      strokeWidth = _ref$strokeWidth === void 0 ? 2 : _ref$strokeWidth,
+      _ref$style = _ref.style,
+      style = _ref$style === void 0 ? {} : _ref$style,
+      p = _objectWithoutProperties(_ref, _excluded);
+    return (_React2 = React).createElement.apply(_React2, ["svg", _objectSpread({
+      xmlns: "http://www.w3.org/2000/svg",
+      width: size,
+      height: size,
+      viewBox: "0 0 24 24",
+      fill: "none",
+      stroke: color,
+      strokeWidth: strokeWidth,
+      strokeLinecap: "round",
+      strokeLinejoin: "round",
+      style: style
+    }, p)].concat(_toConsumableArray(d.map(function (x, i) {
+      var _React3;
+      return (_React3 = React).createElement.apply(_React3, _toConsumableArray(x));
+    }))));
+  };
+};
+var Phone = I([["path", {
+  key: 0,
+  d: "M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.27h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.83a16 16 0 0 0 6.29 6.29l1.93-1.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"
+}]]);
+var CalendarCheck = I([["rect", {
+  key: 0,
+  x: "3",
+  y: "4",
+  width: "18",
+  height: "18",
+  rx: "2",
+  ry: "2"
+}], ["line", {
+  key: 1,
+  x1: "16",
+  y1: "2",
+  x2: "16",
+  y2: "6"
+}], ["line", {
+  key: 2,
+  x1: "8",
+  y1: "2",
+  x2: "8",
+  y2: "6"
+}], ["line", {
+  key: 3,
+  x1: "3",
+  y1: "10",
+  x2: "21",
+  y2: "10"
+}], ["path", {
+  key: 4,
+  d: "m9 16 2 2 4-4"
+}]]);
+var HelpCircle = I([["circle", {
+  key: 0,
+  cx: "12",
+  cy: "12",
+  r: "10"
+}], ["path", {
+  key: 1,
+  d: "M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"
+}], ["line", {
+  key: 2,
+  x1: "12",
+  y1: "17",
+  x2: "12.01",
+  y2: "17"
+}]]);
+var RefreshCw = I([["polyline", {
+  key: 0,
+  points: "23 4 23 10 17 10"
+}], ["polyline", {
+  key: 1,
+  points: "1 20 1 14 7 14"
+}], ["path", {
+  key: 2,
+  d: "M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"
+}]]);
+var Wrench = I([["path", {
+  key: 0,
+  d: "M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"
+}]]);
+var UserX = I([["path", {
+  key: 0,
+  d: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"
+}], ["circle", {
+  key: 1,
+  cx: "9",
+  cy: "7",
+  r: "4"
+}], ["line", {
+  key: 2,
+  x1: "17",
+  y1: "8",
+  x2: "23",
+  y2: "14"
+}], ["line", {
+  key: 3,
+  x1: "23",
+  y1: "8",
+  x2: "17",
+  y2: "14"
+}]]);
+var XCircle = I([["circle", {
+  key: 0,
+  cx: "12",
+  cy: "12",
+  r: "10"
+}], ["line", {
+  key: 1,
+  x1: "15",
+  y1: "9",
+  x2: "9",
+  y2: "15"
+}], ["line", {
+  key: 2,
+  x1: "9",
+  y1: "9",
+  x2: "15",
+  y2: "15"
+}]]);
+var Ban = I([["circle", {
+  key: 0,
+  cx: "12",
+  cy: "12",
+  r: "10"
+}], ["line", {
+  key: 1,
+  x1: "4.93",
+  y1: "4.93",
+  x2: "19.07",
+  y2: "19.07"
+}]]);
+var PackageX = I([["path", {
+  key: 0,
+  d: "M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"
+}], ["path", {
+  key: 1,
+  d: "m7.5 4.27 9 5.15"
+}], ["polyline", {
+  key: 2,
+  points: "3.29 7 12 12 20.71 7"
+}], ["line", {
+  key: 3,
+  x1: "12",
+  y1: "22",
+  x2: "12",
+  y2: "12"
+}], ["path", {
+  key: 4,
+  d: "m17 13 5 5m-5 0 5-5"
+}]]);
+var Clock = I([["circle", {
+  key: 0,
+  cx: "12",
+  cy: "12",
+  r: "10"
+}], ["polyline", {
+  key: 1,
+  points: "12 6 12 12 16 14"
+}]]);
+var MoreHorizontal = I([["circle", {
+  key: 0,
+  cx: "12",
+  cy: "12",
+  r: "1"
+}], ["circle", {
+  key: 1,
+  cx: "19",
+  cy: "12",
+  r: "1"
+}], ["circle", {
+  key: 2,
+  cx: "5",
+  cy: "12",
+  r: "1"
+}]]);
+var Banknote = I([["rect", {
+  key: 0,
+  x: "2",
+  y: "6",
+  width: "20",
+  height: "12",
+  rx: "2"
+}], ["circle", {
+  key: 1,
+  cx: "12",
+  cy: "12",
+  r: "2"
+}], ["path", {
+  key: 2,
+  d: "M6 12h.01M18 12h.01"
+}]]);
+var DollarSign = I([["line", {
+  key: 0,
+  x1: "12",
+  y1: "1",
+  x2: "12",
+  y2: "23"
+}], ["path", {
+  key: 1,
+  d: "M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"
+}]]);
+var BadgeCheck = I([["path", {
+  key: 0,
+  d: "M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"
+}], ["path", {
+  key: 1,
+  d: "m9 12 2 2 4-4"
+}]]);
+var Plus = I([["line", {
+  key: 0,
+  x1: "12",
+  y1: "5",
+  x2: "12",
+  y2: "19"
+}], ["line", {
+  key: 1,
+  x1: "5",
+  y1: "12",
+  x2: "19",
+  y2: "12"
+}]]);
+var ChevronLeft = I([["polyline", {
+  key: 0,
+  points: "15 18 9 12 15 6"
+}]]);
+var ChevronRight = I([["polyline", {
+  key: 0,
+  points: "9 18 15 12 9 6"
+}]]);
+var ChevronDown = I([["polyline", {
+  key: 0,
+  points: "6 9 12 15 18 9"
+}]]);
+var User = I([["path", {
+  key: 0,
+  d: "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"
+}], ["circle", {
+  key: 1,
+  cx: "12",
+  cy: "7",
+  r: "4"
+}]]);
+var LogOut = I([["path", {
+  key: 0,
+  d: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"
+}], ["polyline", {
+  key: 1,
+  points: "16 17 21 12 16 7"
+}], ["line", {
+  key: 2,
+  x1: "21",
+  y1: "12",
+  x2: "9",
+  y2: "12"
+}]]);
+var Printer = I([["polyline", {
+  key: 0,
+  points: "6 9 6 2 18 2 18 9"
+}], ["path", {
+  key: 1,
+  d: "M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"
+}], ["rect", {
+  key: 2,
+  x: "6",
+  y: "14",
+  width: "12",
+  height: "8"
+}]]);
+var FileDown = I([["path", {
+  key: 0,
+  d: "M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"
+}], ["polyline", {
+  key: 1,
+  points: "14 2 14 8 20 8"
+}], ["path", {
+  key: 2,
+  d: "M12 18v-6"
+}], ["path", {
+  key: 3,
+  d: "m9 15 3 3 3-3"
+}]]);
+var Cloud = I([["path", {
+  key: 0,
+  d: "M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"
+}]]);
+var Search = I([["circle", {
+  key: 0,
+  cx: "11",
+  cy: "11",
+  r: "8"
+}], ["line", {
+  key: 1,
+  x1: "21",
+  y1: "21",
+  x2: "16.65",
+  y2: "16.65"
+}]]);
+var Home = I([["path", {
+  key: 0,
+  d: "m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"
+}], ["polyline", {
+  key: 1,
+  points: "9 22 9 12 15 12 15 22"
+}]]);
+var BarChart2 = I([["line", {
+  key: 0,
+  x1: "18",
+  y1: "20",
+  x2: "18",
+  y2: "10"
+}], ["line", {
+  key: 1,
+  x1: "12",
+  y1: "20",
+  x2: "12",
+  y2: "4"
+}], ["line", {
+  key: 2,
+  x1: "6",
+  y1: "20",
+  x2: "6",
+  y2: "14"
+}]]);
+var Package = I([["line", {
+  key: 0,
+  x1: "16.5",
+  y1: "9.4",
+  x2: "7.55",
+  y2: "4.24"
+}], ["path", {
+  key: 1,
+  d: "M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
+}], ["polyline", {
+  key: 2,
+  points: "3.27 6.96 12 12.01 20.73 6.96"
+}], ["line", {
+  key: 3,
+  x1: "12",
+  y1: "22.08",
+  x2: "12",
+  y2: "12"
+}]]);
+var Settings = I([["circle", {
+  key: 0,
+  cx: "12",
+  cy: "12",
+  r: "3"
+}], ["path", {
+  key: 1,
+  d: "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+}]]);
+var Menu = I([["line", {
+  key: 0,
+  x1: "3",
+  y1: "12",
+  x2: "21",
+  y2: "12"
+}], ["line", {
+  key: 1,
+  x1: "3",
+  y1: "6",
+  x2: "21",
+  y2: "6"
+}], ["line", {
+  key: 2,
+  x1: "3",
+  y1: "18",
+  x2: "21",
+  y2: "18"
+}]]);
+var Edit3 = I([["path", {
+  key: 0,
+  d: "M12 20h9"
+}], ["path", {
+  key: 1,
+  d: "M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"
+}]]);
+var X = I([["line", {
+  key: 0,
+  x1: "18",
+  y1: "6",
+  x2: "6",
+  y2: "18"
+}], ["line", {
+  key: 1,
+  x1: "6",
+  y1: "6",
+  x2: "18",
+  y2: "18"
+}]]);
+var Save = I([["path", {
+  key: 0,
+  d: "M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"
+}], ["polyline", {
+  key: 1,
+  points: "17 21 17 13 7 13 7 21"
+}], ["polyline", {
+  key: 2,
+  points: "7 3 7 8 15 8"
+}]]);
+var Check = I([["polyline", {
+  key: 0,
+  points: "20 6 9 17 4 12"
+}]]);
+var Target = I([["circle", {
+  key: 0,
+  cx: "12",
+  cy: "12",
+  r: "10"
+}], ["circle", {
+  key: 1,
+  cx: "12",
+  cy: "12",
+  r: "6"
+}], ["circle", {
+  key: 2,
+  cx: "12",
+  cy: "12",
+  r: "2"
+}]]);
+var TrendingUp = I([["polyline", {
+  key: 0,
+  points: "23 6 13.5 15.5 8.5 10.5 1 18"
+}], ["polyline", {
+  key: 1,
+  points: "17 6 23 6 23 12"
+}]]);
+var CheckCircle2 = I([["circle", {
+  key: 0,
+  cx: "12",
+  cy: "12",
+  r: "10"
+}], ["path", {
+  key: 1,
+  d: "m9 12 2 2 4-4"
+}]]);
+var AlertTriangle = I([["path", {
+  key: 0,
+  d: "m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"
+}], ["line", {
+  key: 1,
+  x1: "12",
+  y1: "9",
+  x2: "12",
+  y2: "13"
+}], ["line", {
+  key: 2,
+  x1: "12",
+  y1: "17",
+  x2: "12.01",
+  y2: "17"
+}]]);
+var CalendarPlus = I([["rect", {
+  key: 0,
+  x: "3",
+  y: "4",
+  width: "18",
+  height: "18",
+  rx: "2",
+  ry: "2"
+}], ["line", {
+  key: 1,
+  x1: "16",
+  y1: "2",
+  x2: "16",
+  y2: "6"
+}], ["line", {
+  key: 2,
+  x1: "8",
+  y1: "2",
+  x2: "8",
+  y2: "6"
+}], ["line", {
+  key: 3,
+  x1: "3",
+  y1: "10",
+  x2: "21",
+  y2: "10"
+}], ["line", {
+  key: 4,
+  x1: "12",
+  y1: "15",
+  x2: "12",
+  y2: "19"
+}], ["line", {
+  key: 5,
+  x1: "10",
+  y1: "17",
+  x2: "14",
+  y2: "17"
+}]]);
+var CalendarOff = I([["path", {
+  key: 0,
+  d: "M4.18 4.18A2 2 0 0 0 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 1.82-1.18"
+}], ["path", {
+  key: 1,
+  d: "M21 15.5V6a2 2 0 0 0-2-2H9.5"
+}], ["path", {
+  key: 2,
+  d: "M16 2v4"
+}], ["path", {
+  key: 3,
+  d: "M3 10h7"
+}], ["path", {
+  key: 4,
+  d: "M21 10h-5.5"
+}], ["line", {
+  key: 5,
+  x1: "2",
+  y1: "2",
+  x2: "22",
+  y2: "22"
+}]]);
+
+var Undo2 = I([["path", {
+  key: 0,
+  d: "M9 14 4 9l5-5"
+}], ["path", {
+  key: 1,
+  d: "M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"
+}]]);
+var Send = I([["path", {
+  key: 0,
+  d: "m22 2-7 20-4-9-9-4Z"
+}], ["path", {
+  key: 1,
+  d: "M22 2 11 13"
+}]]);
+var Eye = I([["path", {
+  key: 0,
+  d: "M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"
+}], ["circle", {
+  key: 1,
+  cx: "12",
+  cy: "12",
+  r: "3"
+}]]);
+var EyeOff = I([["path", {
+  key: 0,
+  d: "M9.88 9.88a3 3 0 1 0 4.24 4.24"
+}], ["path", {
+  key: 1,
+  d: "M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 11 8 11 8a13.16 13.16 0 0 1-1.67 2.68"
+}], ["path", {
+  key: 2,
+  d: "M6.61 6.61A13.526 13.526 0 0 0 1 12s4 8 11 8a9.74 9.74 0 0 0 5.39-1.61"
+}], ["line", {
+  key: 3,
+  x1: "2",
+  y1: "2",
+  x2: "22",
+  y2: "22"
+}]]);
+
+var AlertCircleRed = function(_ref) { var size = _ref.size === void 0 ? 16 : _ref.size; return React.createElement("svg", {xmlns:"http://www.w3.org/2000/svg",width:size,height:size,viewBox:"0 0 24 24"},React.createElement("circle",{cx:"12",cy:"12",r:"10",fill:"#DC2626"}),React.createElement("line",{x1:"12",y1:"8",x2:"12",y2:"13",stroke:"white",strokeWidth:"2",strokeLinecap:"round"}),React.createElement("circle",{cx:"12",cy:"17",r:"1",fill:"white"})); };
+// ─── STATUS CONFIG ────────────────────────────────────────────────────────────
+var PROC = [{
+  id: "call",
+  label: "Zavolat",
+  icon: Phone,
+  color: C.orange,
+  pale: C.orangePale
+}, {
+  id: "agreed",
+  label: "Domluvený termín",
+  icon: CalendarCheck,
+  color: C.green,
+  pale: C.greenPale
+}, {
+  id: "thinking",
+  label: "Přemýšlí",
+  icon: HelpCircle,
+  color: C.brownMid,
+  pale: C.brownPale
+}, {
+  id: "followup",
+  label: "Follow-up",
+  icon: RefreshCw,
+  color: C.amber,
+  pale: C.amberPale
+}, {
+  id: "real",
+  label: "Realizace",
+  icon: Wrench,
+  color: C.greenBright,
+  pale: C.greenBrightPale
+}, {
+  id: "withdrawn",
+  label: "Odstoupeno",
+  icon: Undo2,
+  color: C.slate,
+  pale: C.slatePale
+}, {
+  id: "done",
+  label: "Zrušeno bez prohlídky",
+  icon: XCircle,
+  color: C.danger,
+  pale: C.dangerPale
+}, {
+  id: "cancelled",
+  label: "Ukončeno",
+  icon: UserX,
+  color: C.purple,
+  pale: C.purplePale
+}, {
+  id: "cancelledR",
+  label: "Zrušená realizace",
+  icon: Ban,
+  color: "#C0502A",
+  pale: "#F5E0D8"
+}, {
+  id: "future",
+  label: "Ozvat se v budoucnosti",
+  icon: Clock,
+  color: C.brownMid,
+  pale: C.brownPale
+}, {
+  id: "other",
+  label: "Pozornost!",
+  icon: AlertCircleRed,
+  color: "#DC2626",
+  pale: "#FEE2E2"
+}];
+var REAL = [{
+  id: null,
+  label: "—",
+  icon: null,
+  color: C.textLight,
+  pale: C.surfaceAlt
+}, {
+  id: "realized",
+  label: "Instalováno",
+  icon: Wrench,
+  color: C.greenBright,
+  pale: C.greenBrightPale
+}, {
+  id: "notdone",
+  label: "Nenainstalováno",
+  icon: XCircle,
+  color: C.danger,
+  pale: C.dangerPale
+}];
+var DEVICE_COUNTS = [0, 1, 2, 3, 4, 5];
+var fmtKc = function fmtKc(n) {
+  return n.toLocaleString('cs-CZ') + " Kč";
+};
+var HIDE_FIN_KEY = 'goorn_hide_finance';
+function useHideFinance() {
+  var _useState0 = useState(function () {
+      try {
+        return localStorage.getItem(HIDE_FIN_KEY) === '1';
+      } catch (e) {
+        return false;
+      }
+    }),
+    _useState02 = _slicedToArray(_useState0, 2),
+    hide = _useState02[0],
+    setHideRaw = _useState02[1];
+  var setHide = function setHide(v) {
+    try {
+      localStorage.setItem(HIDE_FIN_KEY, v ? '1' : '0');
+    } catch (e) {}
+    setHideRaw(v);
+  };
+  return [hide, setHide];
+}
+var FIN = [{
+  id: null,
+  label: "—",
+  icon: null,
+  color: C.textLight,
+  pale: C.surfaceAlt,
+  value: 0
+}, {
+  id: "due1",
+  label: "Čeká na fakturaci 1. část",
+  icon: Send,
+  color: C.brown,
+  pale: C.brownPale,
+  noFullBg: true,
+  value: 3190
+}, {
+  id: "paid1",
+  label: "1. část provize zaplacena",
+  icon: Banknote,
+  color: C.green,
+  pale: C.greenPale,
+  value: 3190
+}, {
+  id: "due2",
+  label: "Čeká na fakturaci 2. část",
+  icon: Send,
+  color: C.brown,
+  pale: C.brownPale,
+  value: 2530
+}, {
+  id: "paidAll",
+  label: "Kompletně zaplaceno",
+  icon: BadgeCheck,
+  color: C.greenBright,
+  pale: C.greenBrightPale,
+  value: 5720
+}];
+// Kompatibilní mapování starých ID (comm1/comm2/paid) na nové 5stavové schéma —
+// stará data se nemusí migrovat, appka je při čtení sama převede.
+var LEGACY_FIN_MAP = {
+  comm1: "paid1",
+  comm2: "paidAll",
+  paid: "paidAll"
+};
+var finIdOf = function finIdOf(order) {
+  var v = order.finStatus;
+  if (v == null) return null;
+  return LEGACY_FIN_MAP[v] || v;
+};
+var procById = Object.fromEntries(PROC.map(function (s) {
+  return [s.id, s];
+}));
+var finById = Object.fromEntries(FIN.map(function (s) {
+  return [s.id, s];
+}));
+var uid = function uid() {
+  return "".concat(Date.now(), "-").concat(Math.random().toString(36).slice(2, 8));
+};
+var fmtDate = function fmtDate(d, t) {
+  if (!d) return "";
+  var dt = new Date(d + "T00:00:00");
+  return "".concat(dt.getDate(), ".").concat(dt.getMonth() + 1, ".").concat(t ? " " + t : "");
+};
+var MONTHS = ["Led", "Úno", "Bře", "Dub", "Kvě", "Čvn", "Čvc", "Srp", "Zář", "Říj", "Lis", "Pro"];
+var DUE2_THRESHOLD_KEY = 'goorn_due2_threshold_months';
+function useDue2Threshold() {
+  var _useState0 = useState(function () {
+      try {
+        var v = parseInt(localStorage.getItem(DUE2_THRESHOLD_KEY), 10);
+        return isNaN(v) ? 10 : v;
+      } catch (e) {
+        return 10;
+      }
+    }),
+    _useState02 = _slicedToArray(_useState0, 2),
+    threshold = _useState02[0],
+    setThresholdRaw = _useState02[1];
+  var setThreshold = function setThreshold(v) {
+    try {
+      localStorage.setItem(DUE2_THRESHOLD_KEY, String(v));
+    } catch (e) {}
+    setThresholdRaw(v);
+  };
+  return [threshold, setThreshold];
+}
+function monthsSinceDate(dateStr) {
+  if (!dateStr) return null;
+  var d = new Date(dateStr + "T00:00:00");
+  if (isNaN(d.getTime())) return null;
+  var now = new Date();
+  var months = (now.getFullYear() - d.getFullYear()) * 12 + (now.getMonth() - d.getMonth());
+  if (now.getDate() < d.getDate()) months -= 1;
+  return months;
+}
+function isDue2Eligible(o, threshold) {
+  if (finIdOf(o) !== 'paid1') return false;
+  if (!o.installDate) return false;
+  var m = monthsSinceDate(o.installDate);
+  return m !== null && m >= threshold;
+}
+var DUE2_ELIGIBLE_STATUS = {
+  id: 'due2eligible',
+  label: "Nárok na 2. část",
+  icon: AlertTriangle,
+  color: C.amber,
+  pale: C.amberPale
+};
+
+// ─── GOOGLE CALENDAR API ──────────────────────────────────────────────────────
+var CAL_SCOPE = 'https://www.googleapis.com/auth/calendar.events';
+var CAL_TOKEN_TTL_MS = 50 * 60 * 1000; // bezpečná rezerva, Google token žije ~60 min
+function loadStoredCalToken() {
+  var tok = localStorage.getItem('goorn_cal_tok');
+  var ts = Number(localStorage.getItem('goorn_cal_tok_ts') || 0);
+  if (tok && Date.now() - ts < CAL_TOKEN_TTL_MS) return tok;
+  localStorage.removeItem('goorn_cal_tok');
+  localStorage.removeItem('goorn_cal_tok_ts');
+  localStorage.removeItem('goorn_cal_tok_email');
+  return null;
+}
+var CAL_BASE = 'https://www.googleapis.com/calendar/v3/calendars/primary/events';
+var addHour = function addHour(t) {
+  var _t$split$map = t.split(':').map(Number),
+    _t$split$map2 = _slicedToArray(_t$split$map, 2),
+    h = _t$split$map2[0],
+    m = _t$split$map2[1];
+  return "".concat(String((h + 1) % 24).padStart(2, '0'), ":").concat(String(m).padStart(2, '0'));
+};
+var makeCalEvent = function makeCalEvent(order) {
+  var proc = procById[order.processStatus] || PROC[0];
+  var hasTime = !!order.visitTime;
+  var obec = ((order.city || '').split(',')[0] || '').trim();
+  var surname = ((order.name || '').trim().split(/\s+/)[0]) || '';
+  var tag = order.num != null && order.year != null ? "#".concat(order.num, "/").concat(String(order.year).slice(-2), " ") : "";
+  var idLine = tag + "\uD83E\uDDF1 ".concat(order.name, " ").concat(order.city);
+  return {
+    summary: "\uD83D\uDFE2 ".concat(surname, " ").concat(obec).concat(hasTime ? " " + order.visitTime : ""),
+    description: [idLine, proc.label, order.notes ? order.notes : ''].filter(Boolean).join(' • '),
+    start: hasTime ? {
+      dateTime: "".concat(order.visitDate, "T").concat(order.visitTime, ":00"),
+      timeZone: 'Europe/Prague'
+    } : {
+      date: order.visitDate
+    },
+    end: hasTime ? {
+      dateTime: "".concat(order.visitDate, "T").concat(addHour(order.visitTime), ":00"),
+      timeZone: 'Europe/Prague'
+    } : {
+      date: order.visitDate
+    },
+    colorId: '2',
+    reminders: {
+      useDefault: false,
+      overrides: [{
+        method: 'popup',
+        minutes: 1440
+      }, {
+        method: 'popup',
+        minutes: 120
+      }, {
+        method: 'popup',
+        minutes: 30
+      }]
+    }
+  };
+};
+var makeReviewCalEvent = function makeReviewCalEvent(order) {
+  return {
+    summary: "\uD83D\uDCB0 Fakturovat 2. \u010D\xE1st \u2014 ".concat(order.name, " ").concat(order.city),
+    description: "P\u0159ipomenut\xED kontroly / fakturace 2. \u010D\xE1sti zak\xE1zky (GOORN).",
+    start: {
+      date: order.reviewDate
+    },
+    end: {
+      date: order.reviewDate
+    },
+    colorId: '6',
+    reminders: {
+      useDefault: false,
+      overrides: [{
+        method: 'popup',
+        minutes: 1440
+      }, {
+        method: 'popup',
+        minutes: 120
+      }, {
+        method: 'popup',
+        minutes: 30
+      }]
+    }
+  };
+};
+var followupSummary = function followupSummary(order) {
+  var obec = ((order.city || '').split(',')[0] || '').trim();
+  var surname = (order.name || '').trim().split(/\s+/)[0] || '';
+  return "\uD83D\uDD04 ".concat(surname, " ").concat(obec);
+};
+var makeFollowup1CalEvent = function makeFollowup1CalEvent(order) {
+  return {
+    summary: followupSummary(order),
+    description: "Follow-up 1 (GOORN) \u2014 ".concat(order.name, " ").concat(order.city),
+    start: {
+      date: order.followup1Date
+    },
+    end: {
+      date: order.followup1Date
+    },
+    colorId: '5',
+    reminders: {
+      useDefault: false,
+      overrides: [{
+        method: 'popup',
+        minutes: 1440
+      }, {
+        method: 'popup',
+        minutes: 120
+      }, {
+        method: 'popup',
+        minutes: 30
+      }]
+    }
+  };
+};
+var discountEndSummary = function discountEndSummary(order) {
+  var obec = ((order.city || '').split(',')[0] || '').trim();
+  var surname = (order.name || '').trim().split(/\s+/)[0] || '';
+  return "\uD83C\uDFF7\uFE0F Konec slevy \u2014 ".concat(surname, " ").concat(obec);
+};
+var makeFollowup2CalEvent = function makeFollowup2CalEvent(order) {
+  return {
+    summary: discountEndSummary(order),
+    description: "Konec slevy (GOORN) \u2014 ".concat(order.name, " ").concat(order.city),
+    start: {
+      date: order.followup2Date
+    },
+    end: {
+      date: order.followup2Date
+    },
+    colorId: '11',
+    reminders: {
+      useDefault: false,
+      overrides: [{
+        method: 'popup',
+        minutes: 1440
+      }, {
+        method: 'popup',
+        minutes: 120
+      }, {
+        method: 'popup',
+        minutes: 30
+      }]
+    }
+  };
+};
+async function calCreateEvent(eventBody, token) {
+  var r = await fetch(CAL_BASE, {
+    method: 'POST',
+    headers: {
+      'Authorization': 'Bearer ' + token,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(eventBody)
+  });
+  if (r.status === 401) return {
+    error: 'auth'
+  };
+  return r.json();
+}
+async function calUpdateEvent(eventId, eventBody, token) {
+  var r = await fetch(CAL_BASE + '/' + eventId, {
+    method: 'PUT',
+    headers: {
+      'Authorization': 'Bearer ' + token,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(eventBody)
+  });
+  if (r.status === 401) return {
+    error: 'auth'
+  };
+  if (r.status === 404) return {
+    error: 'notfound'
+  };
+  return r.json();
+}
+var calApi = {
+  create: function () {
+    var _create = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee(order, token) {
+      var r;
+      return _regenerator().w(function (_context) {
+        while (1) switch (_context.n) {
+          case 0:
+            _context.n = 1;
+            return fetch(CAL_BASE, {
+              method: 'POST',
+              headers: {
+                'Authorization': "Bearer ".concat(token),
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify(makeCalEvent(order))
+            });
+          case 1:
+            r = _context.v;
+            if (!(r.status === 401)) {
+              _context.n = 2;
+              break;
+            }
+            return _context.a(2, {
+              error: 'auth'
+            });
+          case 2:
+            return _context.a(2, r.json());
+        }
+      }, _callee);
+    }));
+    function create(_x, _x2) {
+      return _create.apply(this, arguments);
+    }
+    return create;
+  }(),
+  update: function () {
+    var _update = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2(eventId, order, token) {
+      var r;
+      return _regenerator().w(function (_context2) {
+        while (1) switch (_context2.n) {
+          case 0:
+            _context2.n = 1;
+            return fetch("".concat(CAL_BASE, "/").concat(eventId), {
+              method: 'PUT',
+              headers: {
+                'Authorization': "Bearer ".concat(token),
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify(makeCalEvent(order))
+            });
+          case 1:
+            r = _context2.v;
+            if (!(r.status === 401)) {
+              _context2.n = 2;
+              break;
+            }
+            return _context2.a(2, {
+              error: 'auth'
+            });
+          case 2:
+            if (!(r.status === 404)) {
+              _context2.n = 3;
+              break;
+            }
+            return _context2.a(2, {
+              error: 'notfound'
+            });
+          case 3:
+            return _context2.a(2, r.json());
+        }
+      }, _callee2);
+    }));
+    function update(_x3, _x4, _x5) {
+      return _update.apply(this, arguments);
+    }
+    return update;
+  }(),
+  del: function () {
+    var _del = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee3(eventId, token) {
+      var r;
+      return _regenerator().w(function (_context3) {
+        while (1) switch (_context3.n) {
+          case 0:
+            _context3.n = 1;
+            return fetch("".concat(CAL_BASE, "/").concat(eventId), {
+              method: 'DELETE',
+              headers: {
+                'Authorization': "Bearer ".concat(token)
+              }
+            });
+          case 1:
+            r = _context3.v;
+            if (!(r.status === 401)) {
+              _context3.n = 2;
+              break;
+            }
+            return _context3.a(2, {
+              error: 'auth'
+            });
+          case 2:
+            return _context3.a(2, {
+              ok: true
+            });
+        }
+      }, _callee3);
+    }));
+    function del(_x6, _x7) {
+      return _del.apply(this, arguments);
+    }
+    return del;
+  }()
+};
+
+// ─── FIREBASE DATA LAYER ──────────────────────────────────────────────────────
+function useOrders(userId) {
+  var _useState = useState([]),
+    _useState2 = _slicedToArray(_useState, 2),
+    orders = _useState2[0],
+    setOrders = _useState2[1];
+  var _useState3 = useState(false),
+    _useState4 = _slicedToArray(_useState3, 2),
+    ready = _useState4[0],
+    setReady = _useState4[1];
+  useEffect(function () {
+    if (!userId) return;
+    var ref = db.collection("users").doc(userId).collection("orders");
+    var unsub = ref.onSnapshot({
+      includeMetadataChanges: true
+    }, function (snap) {
+      // Prázdno jen z místní paměti (bez signálu) není prázdná databáze – počkej na odpověď serveru
+      if (snap.empty && snap.metadata.fromCache) return;
+      // Změnila se jen metadata, data zůstala stejná
+      if (!snap.empty && snap.docChanges().length === 0) return;
+      {
+        // Deduplicate: keep one per (year,num) — most recently created wins
+        // For num===0 (XX entries) also include name prefix to keep distinct people
+        var seen = new Map();
+        snap.docs.forEach(function(d) {
+          var o = d.data();
+          var key = o.num === 0
+            ? String(o.year)+'-0-'+(o.name||'').toLowerCase().slice(0,10)
+            : String(o.year)+'-'+String(o.num).padStart(3,'0');
+          var ex = seen.get(key);
+          if(!ex || (o.createdAt||'') > (ex.createdAt||'')) seen.set(key, o);
+        });
+        setOrders([...seen.values()]);
+        setReady(true);
+      }
+    });
+    return unsub;
+  }, [userId]);
+  var col = function col() {
+    return db.collection("users").doc(userId).collection("orders");
+  };
+  var addOrder = function addOrder(o) {
+    return col().doc(o.id).set(o);
+  };
+  var updateOrder = function updateOrder(o) {
+    return col().doc(o.id).set(o, {
+      merge: true
+    });
+  };
+  return {
+    orders: orders,
+    ready: ready,
+    addOrder: addOrder,
+    updateOrder: updateOrder
+  };
+}
+
+// ─── PDF EXPORT ───────────────────────────────────────────────────────────────
+function exportPDF(orders, year) {
+  var jsPDF = window.jspdf.jsPDF;
+  var doc = new jsPDF({
+    orientation: "portrait",
+    unit: "mm",
+    format: "a4"
+  });
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(16);
+  doc.text("GOORN \xB7 Zak\xE1zky ".concat(year), 14, 16);
+  doc.setFontSize(9);
+  doc.setFont("helvetica", "normal");
+  doc.setTextColor(120, 100, 80);
+  doc.text("Exportov\xE1no ".concat(new Date().toLocaleDateString("cs-CZ"), " \xB7 Pro GOORN \xA9 \u2076\u2077\u303D\uFE0F"), 14, 22);
+  var yo = orders.filter(function (o) {
+    return o.year === year;
+  }).sort(function (a, b) {
+    return b.num - a.num;
+  });
+  var rows = yo.map(function (o) {
+    var p = procById[o.processStatus] || PROC[0];
+    var f = finById[finIdOf(o)];
+    var r = REAL.find(function (x) {
+      return x.id === o.realStatus;
+    });
+    return [o.num === 0 ? "XX" : String(o.num), o.name || "—", o.city || "—", fmtDate(o.visitDate, o.visitTime) || "—", p.label, r && r.id ? r.label : "—", f && f.id ? f.label : "—", o.notes || ""];
+  });
+  doc.autoTable({
+    startY: 28,
+    head: [["#", "Zákazník", "Město", "Datum", "Procesní status", "Instalace", "Provize", "Poznámky"]],
+    body: rows,
+    styles: {
+      fontSize: 7.5,
+      cellPadding: 2,
+      font: "helvetica"
+    },
+    headStyles: {
+      fillColor: [72, 122, 76],
+      textColor: 255,
+      fontStyle: "bold"
+    },
+    alternateRowStyles: {
+      fillColor: [245, 240, 232]
+    },
+    columnStyles: {
+      0: {
+        cellWidth: 8
+      },
+      7: {
+        cellWidth: 35
+      }
+    },
+    margin: {
+      left: 8,
+      right: 8
+    }
+  });
+  var total = yo.length;
+  var real = yo.filter(function (o) {
+    return o.processStatus === "real";
+  }).length;
+  var finalY = doc.lastAutoTable.finalY + 8;
+  doc.setFontSize(8);
+  doc.setTextColor(80, 60, 40);
+  doc.text("Celkem: ".concat(total, "  |  Realizace: ").concat(real, "  |  \xDAsp\u011B\u0161nost: ").concat(total > 0 ? Math.round(real / total * 100) : 0, " %"), 14, finalY);
+  doc.save("GOORN_".concat(year, "_zakazky.pdf"));
+}
+
+// ─── PROCESS STATUS PICKER ────────────────────────────────────────────────────
+function ProcPicker(_ref2) {
+  var current = _ref2.current,
+    onChange = _ref2.onChange,
+    onClose = _ref2.onClose;
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: "fixed",
+      inset: 0,
+      background: "rgba(20,15,8,.45)",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      zIndex: 400,
+      padding: 16
+    },
+    onClick: onClose
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: C.surface,
+      borderRadius: 14,
+      padding: 18,
+      width: "100%",
+      maxWidth: 340,
+      boxShadow: "0 12px 40px rgba(0,0,0,.22)"
+    },
+    onClick: function onClick(e) {
+      return e.stopPropagation();
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      fontWeight: 700,
+      color: C.textLight,
+      textTransform: "uppercase",
+      letterSpacing: ".6px",
+      marginBottom: 12
+    }
+  }, "Procesn\xED status zak\xE1zky"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "grid",
+      gridTemplateColumns: "repeat(2,1fr)",
+      gap: 6
+    }
+  }, PROC.map(function (s) {
+    var Icon = s.icon;
+    var active = s.id === current;
+    return /*#__PURE__*/React.createElement("button", {
+      key: s.id,
+      onClick: function onClick() {
+        onChange(s.id);
+        onClose();
+      },
+      style: {
+        display: "flex",
+        alignItems: "center",
+        gap: 8,
+        padding: "9px 10px",
+        borderRadius: 8,
+        cursor: "pointer",
+        background: active ? s.pale : C.surfaceAlt,
+        border: "1.5px solid ".concat(active ? s.color : C.borderLight),
+        color: active ? s.color : C.textMid,
+        fontWeight: active ? 700 : 500,
+        fontSize: 12,
+        textAlign: "left"
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: 26,
+        height: 26,
+        borderRadius: 6,
+        background: "".concat(s.color, "28"),
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        flexShrink: 0
+      }
+    }, /*#__PURE__*/React.createElement(Icon, {
+      size: 13,
+      color: s.color,
+      strokeWidth: 2
+    })), s.label, active && /*#__PURE__*/React.createElement(Check, {
+      size: 11,
+      color: s.color,
+      style: {
+        marginLeft: "auto"
+      }
+    }));
+  })), /*#__PURE__*/React.createElement("button", {
+    onClick: onClose,
+    style: {
+      width: "100%",
+      marginTop: 10,
+      padding: "9px",
+      borderRadius: 8,
+      border: "1px solid ".concat(C.border),
+      background: C.surfaceAlt,
+      color: C.textMid,
+      fontSize: 12,
+      fontWeight: 600,
+      cursor: "pointer"
+    }
+  }, "Zav\u0159\xEDt")));
+}
+
+// ─── CYCLE BUTTON ─────────────────────────────────────────────────────────────
+function CycleBtn(_ref3) {
+  var statuses = _ref3.statuses,
+    value = _ref3.value,
+    onChange = _ref3.onChange,
+    _ref3$size = _ref3.size,
+    size = _ref3$size === void 0 ? 28 : _ref3$size,
+    _ref3$fullBg = _ref3.fullBg,
+    fullBg = _ref3$fullBg === void 0 ? false : _ref3$fullBg;
+  var _useState5 = useState(false),
+    _useState6 = _slicedToArray(_useState5, 2),
+    tip = _useState6[0],
+    setTip = _useState6[1];
+  var _useStateTipPos = useState(null),
+    _useStateTipPos2 = _slicedToArray(_useStateTipPos, 2),
+    tipPos = _useStateTipPos2[0],
+    setTipPos = _useStateTipPos2[1];
+  var btnRef = useRef(null);
+  var idx = statuses.findIndex(function (s) {
+    return s.id === value;
+  });
+  var cur = statuses[Math.max(0, idx)];
+  var Icon = cur.icon;
+  var click = function click(e) {
+    e.stopPropagation();
+    onChange(statuses[(idx + 1) % statuses.length].id);
+    if (btnRef.current) {
+      var r = btnRef.current.getBoundingClientRect();
+      setTipPos({
+        top: r.top,
+        left: r.left + r.width / 2
+      });
+    }
+    setTip(true);
+    setTimeout(function () {
+      return setTip(false);
+    }, 1600);
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: "relative",
+      flexShrink: 0
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    ref: btnRef,
+    onClick: click,
+    title: cur.label,
+    style: {
+      width: size,
+      height: size,
+      borderRadius: 6,
+      background: fullBg && !cur.noFullBg ? (cur.id ? cur.color : C.surfaceAlt) : cur.pale,
+      border: fullBg && !cur.noFullBg ? (cur.id ? "1.5px solid ".concat(cur.color) : "1.5px solid ".concat(C.border)) : "1.5px solid ".concat(cur.color, "55"),
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      cursor: "pointer",
+      transition: "box-shadow .1s"
+    },
+    onMouseEnter: function onMouseEnter(e) {
+      return e.currentTarget.style.boxShadow = "0 2px 8px ".concat(cur.color, "40");
+    },
+    onMouseLeave: function onMouseLeave(e) {
+      return e.currentTarget.style.boxShadow = "none";
+    }
+  }, Icon ? /*#__PURE__*/React.createElement(Icon, {
+    size: size * .43,
+    color: fullBg && cur.id && !cur.noFullBg ? "#fff" : cur.color,
+    strokeWidth: 2
+  }) : /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: C.textLight,
+      fontSize: 9,
+      fontWeight: 700
+    }
+  }, "\u2014")), tip && tipPos && ReactDOM.createPortal(/*#__PURE__*/React.createElement("div", {
+    style: {
+      position: "fixed",
+      top: tipPos.top - 8,
+      left: tipPos.left,
+      transform: "translate(-50%, -100%)",
+      background: C.text,
+      color: "#fff",
+      borderRadius: 6,
+      padding: "4px 9px",
+      fontSize: 11,
+      fontWeight: 600,
+      whiteSpace: "nowrap",
+      zIndex: 9999,
+      pointerEvents: "none",
+      boxShadow: "0 4px 12px rgba(0,0,0,.28)"
+    }
+  }, cur.label), document.body));
+}
+
+// ─── STATUS TILE ─────────────────────────────────────────────────────────────
+function Tile(_ref4) {
+  var status = _ref4.status,
+    count = _ref4.count,
+    active = _ref4.active,
+    onClick = _ref4.onClick,
+    kc = _ref4.kc,
+    hideValue = _ref4.hideValue;
+  var Icon = status.icon;
+  return /*#__PURE__*/React.createElement("button", {
+    onClick: onClick,
+    style: {
+      flex: 1,
+      minWidth: 70,
+      maxWidth: kc ? 110 : 90,
+      background: active ? status.pale : C.surface,
+      border: "1.5px solid ".concat(active ? status.color : C.border),
+      borderRadius: 10,
+      padding: "8px 4px 7px",
+      cursor: "pointer",
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      gap: 3,
+      boxShadow: active ? "0 0 0 2px ".concat(status.color, "30") : "none",
+      transition: "all .15s"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 30,
+      height: 30,
+      borderRadius: 7,
+      background: "".concat(status.color, "38"),
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center"
+    }
+  }, /*#__PURE__*/React.createElement(Icon, {
+    size: 15,
+    color: status.color,
+    strokeWidth: 2
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 19,
+      fontWeight: 800,
+      color: active ? status.color : C.text,
+      lineHeight: 1
+    }
+  }, count), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 8,
+      color: active ? status.color : C.textLight,
+      textAlign: "center",
+      lineHeight: 1.25,
+      fontWeight: active ? 700 : 500,
+      padding: "0 2px"
+    }
+  }, status.label), kc != null && /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 9,
+      fontWeight: 700,
+      color: active ? status.color : C.textMid,
+      marginTop: 1,
+      letterSpacing: "-0.3px"
+    }
+  }, hideValue ? "•••" : fmtKc(kc)));
+}
+
+// ─── ORDER ROW ────────────────────────────────────────────────────────────────
+function OrderRow(_ref5) {
+  var order = _ref5.order,
+    onUpdate = _ref5.onUpdate,
+    calToken = _ref5.calToken,
+    onConnectCal = _ref5.onConnectCal,
+    onCalTokenInvalid = _ref5.onCalTokenInvalid,
+    autoOpenId = _ref5.autoOpenId;
+  var _useState7 = useState(false),
+    _useState8 = _slicedToArray(_useState7, 2),
+    open = _useState8[0],
+    setOpen = _useState8[1];
+  var _useState9 = useState(false),
+    _useState0 = _slicedToArray(_useState9, 2),
+    showPicker = _useState0[0],
+    setPicker = _useState0[1];
+  var _useState1 = useState(false),
+    _useState10 = _slicedToArray(_useState1, 2),
+    editMode = _useState10[0],
+    setEditMode = _useState10[1];
+  var _useState11 = useState({}),
+    _useState12 = _slicedToArray(_useState11, 2),
+    draft = _useState12[0],
+    setDraft = _useState12[1];
+  var _useState13 = useState(order.notes || ""),
+    _useState14 = _slicedToArray(_useState13, 2),
+    notes = _useState14[0],
+    setNotes = _useState14[1];
+  var _useState15 = useState(false),
+    _useState16 = _slicedToArray(_useState15, 2),
+    calBusy = _useState16[0],
+    setCalBusy = _useState16[1];
+  var _useState17 = useState(''),
+    _useState18 = _slicedToArray(_useState17, 2),
+    calMsg = _useState18[0],
+    setCalMsg = _useState18[1];
+  var timer = useRef(null);
+  var rowRef = useRef(null);
+  var _useStateHl = useState(false),
+    _useStateHl2 = _slicedToArray(_useStateHl, 2),
+    highlight = _useStateHl2[0],
+    setHighlight = _useStateHl2[1];
+  useEffect(function () {
+    if (autoOpenId && autoOpenId === order.id) {
+      setOpen(true);
+      setHighlight(true);
+      setTimeout(function () {
+        if (rowRef.current) rowRef.current.scrollIntoView({
+          behavior: "smooth",
+          block: "center"
+        });
+      }, 150);
+      setTimeout(function () {
+        return setHighlight(false);
+      }, 3000);
+    }
+    // eslint-disable-next-line
+  }, [autoOpenId]);
+  var procSt = procById[order.processStatus] || PROC[0];
+  var PIcon = procSt.icon;
+  var dateStr = fmtDate(order.visitDate, order.visitTime);
+  var hasNotes = notes.trim().length > 0;
+  var onNotes = function onNotes(v) {
+    setNotes(v);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(function () {
+      return onUpdate(_objectSpread(_objectSpread({}, order), {}, {
+        notes: v
+      }));
+    }, 800);
+  };
+  var startEdit = function startEdit(e) {
+    e.stopPropagation();
+    setDraft({
+      name: order.name || "",
+      city: order.city || "",
+      phone: order.phone || "",
+      email: order.email || "",
+      visitDate: order.visitDate || "",
+      visitTime: order.visitTime || "",
+      followup1Date: order.followup1Date || "",
+      installDate: order.installDate || "",
+      reviewDate: order.reviewDate || "",
+      followup2Date: order.followup2Date || ""
+    });
+    setEditMode(true);
+    setOpen(true);
+  };
+  var saveEdit = async function saveEdit() {
+    var updated = _objectSpread(_objectSpread({}, order), draft);
+    var msgs = [];
+    var tokenExpired = false;
+
+    // --- Datum návštěvy + Čas → hlavní termín v Google Kalendáři ---
+    if (draft.visitDate) {
+      if (!calToken) {
+        msgs.push("termín bez kalendáře (nepřipojen)");
+      } else {
+        try {
+          var vres = order.calendarEventId ? await calApi.update(order.calendarEventId, updated, calToken) : await calApi.create(updated, calToken);
+          if (vres && vres.error === 'notfound') vres = await calApi.create(updated, calToken);
+          if (vres && vres.error === 'auth') {
+            tokenExpired = true;
+          } else if (vres && vres.id) {
+            updated.calendarEventId = vres.id;
+            msgs.push("termín uložen do kalendáře");
+          } else {
+            msgs.push("termín se do kalendáře neuložil");
+          }
+        } catch (err) {
+          console.error("Kalendářová událost pro Datum návštěvy selhala:", err);
+          msgs.push("termín se do kalendáře neuložil");
+        }
+      }
+    } else if (order.calendarEventId && calToken) {
+      try {
+        await calApi.del(order.calendarEventId, calToken);
+      } catch (err) {
+        console.error("Odstranění kalendářové události (termín) selhalo:", err);
+      }
+      updated.calendarEventId = null;
+    }
+
+    // --- Datum kontroly → připomínka fakturace 2. části ---
+    if (draft.reviewDate) {
+      if (!calToken) {
+        msgs.push("kontrola bez připomínky (nepřipojen)");
+      } else {
+        try {
+          var evBody = makeReviewCalEvent(updated);
+          var res = order.reviewCalendarEventId ? await calUpdateEvent(order.reviewCalendarEventId, evBody, calToken) : await calCreateEvent(evBody, calToken);
+          if (res && res.error === 'notfound') res = await calCreateEvent(evBody, calToken);
+          if (res && res.error === 'auth') {
+            tokenExpired = true;
+          } else if (res && res.id) {
+            updated.reviewCalendarEventId = res.id;
+            msgs.push("připomínka kontroly uložena");
+          } else {
+            msgs.push("připomínku kontroly se nepodařilo uložit");
+          }
+        } catch (err) {
+          console.error("Kalendářová událost pro Datum kontroly selhala:", err);
+          msgs.push("připomínku kontroly se nepodařilo uložit");
+        }
+      }
+    } else if (order.reviewCalendarEventId) {
+      if (calToken) {
+        try {
+          await calApi.del(order.reviewCalendarEventId, calToken);
+        } catch (err) {
+          console.error("Odstranění kalendářové události (kontrola) selhalo:", err);
+        }
+      }
+      updated.reviewCalendarEventId = null;
+    }
+
+    // --- Follow-up 1 → celodenní připomínka prvního domluveného volání ---
+    if (draft.followup1Date) {
+      if (!calToken) {
+        msgs.push("follow-up 1 bez kalendáře (nepřipojen)");
+      } else {
+        try {
+          var f1Body = makeFollowup1CalEvent(updated);
+          var f1res = order.followup1CalendarEventId ? await calUpdateEvent(order.followup1CalendarEventId, f1Body, calToken) : await calCreateEvent(f1Body, calToken);
+          if (f1res && f1res.error === 'notfound') f1res = await calCreateEvent(f1Body, calToken);
+          if (f1res && f1res.error === 'auth') {
+            tokenExpired = true;
+          } else if (f1res && f1res.id) {
+            updated.followup1CalendarEventId = f1res.id;
+            msgs.push("follow-up 1 uložen");
+          } else {
+            msgs.push("follow-up 1 se do kalendáře neuložil");
+          }
+        } catch (err) {
+          console.error("Kalendářová událost pro Follow-up 1 selhala:", err);
+          msgs.push("follow-up 1 se do kalendáře neuložil");
+        }
+      }
+    } else if (order.followup1CalendarEventId) {
+      if (calToken) {
+        try {
+          await calApi.del(order.followup1CalendarEventId, calToken);
+        } catch (err) {
+          console.error("Odstranění kalendářové události (follow-up 1) selhalo:", err);
+        }
+      }
+      updated.followup1CalendarEventId = null;
+    }
+
+    // --- Datum konce slevy (pole followup2Date) → celodenní událost v kalendáři ---
+    if (draft.followup2Date) {
+      if (!calToken) {
+        msgs.push("konec slevy bez kalendáře (nepřipojen)");
+      } else {
+        try {
+          var f2Body = makeFollowup2CalEvent(updated);
+          var f2res = order.followup2CalendarEventId ? await calUpdateEvent(order.followup2CalendarEventId, f2Body, calToken) : await calCreateEvent(f2Body, calToken);
+          if (f2res && f2res.error === 'notfound') f2res = await calCreateEvent(f2Body, calToken);
+          if (f2res && f2res.error === 'auth') {
+            tokenExpired = true;
+          } else if (f2res && f2res.id) {
+            updated.followup2CalendarEventId = f2res.id;
+            msgs.push("konec slevy uložen");
+          } else {
+            msgs.push("konec slevy se do kalendáře neuložil");
+          }
+        } catch (err) {
+          console.error("Kalendářová událost pro konec slevy selhala:", err);
+          msgs.push("konec slevy se do kalendáře neuložil");
+        }
+      }
+    } else if (order.followup2CalendarEventId) {
+      if (calToken) {
+        try {
+          await calApi.del(order.followup2CalendarEventId, calToken);
+        } catch (err) {
+          console.error("Odstranění kalendářové události (konec slevy) selhalo:", err);
+        }
+      }
+      updated.followup2CalendarEventId = null;
+    }
+
+    if (tokenExpired) {
+      setCalMsg("Přístup ke kalendáři vypršel — připoj se znovu a ulož znovu");
+      if (onCalTokenInvalid) onCalTokenInvalid();
+      setTimeout(function () {
+        return setCalMsg('');
+      }, 5000);
+    } else if (msgs.length) {
+      setCalMsg(msgs.join(' • '));
+      setTimeout(function () {
+        return setCalMsg('');
+      }, 5000);
+    }
+    onUpdate(updated);
+    setEditMode(false);
+  };
+  var syncCal = /*#__PURE__*/function () {
+    var _ref6 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee4(e) {
+      var res, _t;
+      return _regenerator().w(function (_context4) {
+        while (1) switch (_context4.p = _context4.n) {
+          case 0:
+            e.stopPropagation();
+            if (calToken) {
+              _context4.n = 1;
+              break;
+            }
+            onConnectCal();
+            return _context4.a(2);
+          case 1:
+            setCalBusy(true);
+            setCalMsg('');
+            _context4.p = 2;
+            if (!order.calendarEventId) {
+              _context4.n = 6;
+              break;
+            }
+            _context4.n = 3;
+            return calApi.update(order.calendarEventId, order, calToken);
+          case 3:
+            res = _context4.v;
+            if (!(res.error === 'notfound')) {
+              _context4.n = 5;
+              break;
+            }
+            _context4.n = 4;
+            return calApi.create(order, calToken);
+          case 4:
+            res = _context4.v;
+          case 5:
+            _context4.n = 8;
+            break;
+          case 6:
+            _context4.n = 7;
+            return calApi.create(order, calToken);
+          case 7:
+            res = _context4.v;
+          case 8:
+            if (res.error === 'auth') {
+              if (onCalTokenInvalid) onCalTokenInvalid();
+              onConnectCal();
+              setCalMsg('Znovu připojit Google Kalendář');
+            } else if (res.id) {
+              onUpdate(_objectSpread(_objectSpread({}, order), {}, {
+                calendarEventId: res.id
+              }));
+              setCalMsg('Synchronizováno!');
+            } else setCalMsg('Chyba – zkus znovu');
+            _context4.n = 10;
+            break;
+          case 9:
+            _context4.p = 9;
+            _t = _context4.v;
+            setCalMsg('Chyba připojení');
+          case 10:
+            setCalBusy(false);
+            setTimeout(function () {
+              return setCalMsg('');
+            }, 3000);
+          case 11:
+            return _context4.a(2);
+        }
+      }, _callee4, null, [[2, 9]]);
+    }));
+    return function syncCal(_x8) {
+      return _ref6.apply(this, arguments);
+    };
+  }();
+  var removeCal = /*#__PURE__*/function () {
+    var _ref7 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee5(e) {
+      return _regenerator().w(function (_context5) {
+        while (1) switch (_context5.n) {
+          case 0:
+            e.stopPropagation();
+            if (!(!order.calendarEventId || !calToken)) {
+              _context5.n = 1;
+              break;
+            }
+            return _context5.a(2);
+          case 1:
+            setCalBusy(true);
+            _context5.n = 2;
+            return calApi.del(order.calendarEventId, calToken);
+          case 2:
+            onUpdate(_objectSpread(_objectSpread({}, order), {}, {
+              calendarEventId: null
+            }));
+            setCalMsg('Odebráno z kalendáře');
+            setCalBusy(false);
+            setTimeout(function () {
+              return setCalMsg('');
+            }, 3000);
+          case 3:
+            return _context5.a(2);
+        }
+      }, _callee5);
+    }));
+    return function removeCal(_x9) {
+      return _ref7.apply(this, arguments);
+    };
+  }();
+  var numLabel = order.num === 0 ? "XX" : order.num;
+  var isMobile = useIsMobile();
+  var inp = {
+    border: "1px solid ".concat(C.border),
+    borderRadius: 6,
+    padding: "6px 8px",
+    fontSize: 12,
+    color: C.text,
+    background: C.surface,
+    fontFamily: "inherit",
+    outline: "none",
+    width: "100%",
+    boxSizing: "border-box"
+  };
+  var actBtn = function actBtn(enabled) {
+    return {
+      padding: "0 10px",
+      borderRadius: 6,
+      border: "1px solid ".concat(C.border),
+      background: enabled ? C.greenPale : C.surfaceAlt,
+      fontSize: 15,
+      cursor: enabled ? "pointer" : "default",
+      opacity: enabled ? 1 : 0.45,
+      flexShrink: 0,
+      lineHeight: 1
+    };
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    className: "order-row",
+    id: "order-".concat(order.id),
+    ref: rowRef,
+    style: {
+      background: C.surface,
+      border: highlight ? "1px solid ".concat(C.green) : "1px solid ".concat(C.border),
+      borderRadius: 10,
+      overflow: "hidden",
+      borderLeft: "3px solid ".concat(procSt.color),
+      marginBottom: 4,
+      boxShadow: highlight ? "0 0 0 3px ".concat(C.greenPale) : "none",
+      transition: "box-shadow .4s ease, border-color .4s ease"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    onClick: function onClick() {
+      return setOpen(function (o) {
+        return !o;
+      });
+    },
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 6,
+      padding: "8px 10px",
+      cursor: "pointer",
+      userSelect: "none",
+      flexWrap: isMobile ? "wrap" : "nowrap"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      width: 26,
+      textAlign: "right",
+      fontSize: 11,
+      fontWeight: 700,
+      color: order.num === 0 ? "#C0502A" : C.textLight,
+      flexShrink: 0
+    }
+  }, numLabel), /*#__PURE__*/React.createElement("button", {
+    onClick: function onClick(e) {
+      e.stopPropagation();
+      setPicker(true);
+    },
+    title: procSt.label,
+    style: {
+      width: 28,
+      height: 28,
+      borderRadius: 6,
+      background: procSt.pale,
+      border: "1.5px solid ".concat(procSt.color, "55"),
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      cursor: "pointer",
+      flexShrink: 0
+    },
+    onMouseEnter: function onMouseEnter(e) {
+      return e.currentTarget.style.boxShadow = "0 2px 8px ".concat(procSt.color, "40");
+    },
+    onMouseLeave: function onMouseLeave(e) {
+      return e.currentTarget.style.boxShadow = "none";
+    }
+  }, /*#__PURE__*/React.createElement(PIcon, {
+    size: 12,
+    color: procSt.color,
+    strokeWidth: 2
+  })), /*#__PURE__*/React.createElement("span", {
+    style: {
+      flex: 2,
+      minWidth: 60,
+      fontSize: 13,
+      fontWeight: 600,
+      color: C.text,
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      whiteSpace: "nowrap"
+    }
+  }, order.name || "—"), !isMobile && /*#__PURE__*/React.createElement("span", {
+    style: {
+      flex: 1.5,
+      minWidth: 50,
+      fontSize: 11,
+      color: C.textMid,
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      whiteSpace: "nowrap"
+    }
+  }, order.city || ""), !isMobile && /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 11,
+      color: C.textLight,
+      flexShrink: 0,
+      minWidth: 52,
+      textAlign: "center",
+      fontWeight: 500
+    }
+  }, dateStr || "—"), /*#__PURE__*/React.createElement("button", {
+    onClick: function onClick(e) {
+      e.stopPropagation();
+      var cur = order.deviceCount != null ? order.deviceCount : 0;
+      var next = cur >= 5 ? 0 : cur + 1;
+      onUpdate(_objectSpread(_objectSpread({}, order), {}, {
+        deviceCount: next
+      }));
+    },
+    title: "Po\u010Det p\u0159\xEDstroj\u016F: ".concat(order.deviceCount || '—'),
+    style: {
+      width: 28,
+      height: 28,
+      borderRadius: 6,
+      flexShrink: 0,
+      background: order.processStatus === "real" ? C.greenBrightPale : C.surfaceAlt,
+      border: "1.5px solid ".concat(order.processStatus === "real" ? C.greenBright : C.border),
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      cursor: "pointer",
+      fontSize: 13,
+      fontWeight: 800,
+      color: order.processStatus === "real" ? C.greenBright : C.textLight
+    }
+  }, order.deviceCount || '—'), /*#__PURE__*/React.createElement(CycleBtn, {
+    statuses: REAL,
+    value: order.realStatus,
+    onChange: function onChange(v) {
+      return onUpdate(_objectSpread(_objectSpread({}, order), {}, {
+        realStatus: v
+      }));
+    }
+  }), /*#__PURE__*/React.createElement(CycleBtn, {
+    statuses: FIN,
+    value: finIdOf(order),
+    fullBg: true,
+    onChange: function onChange(v) {
+      return onUpdate(_objectSpread(_objectSpread({}, order), {}, {
+        finStatus: v
+      }));
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 18,
+      flexShrink: 0,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center"
+    }
+  }, hasNotes && /*#__PURE__*/React.createElement(Edit3, {
+    size: 11,
+    color: C.brownMid
+  })), /*#__PURE__*/React.createElement(ChevronDown, {
+    size: 12,
+    color: C.textLight,
+    style: {
+      transition: "transform .2s",
+      transform: open ? "rotate(180deg)" : "rotate(0)",
+      flexShrink: 0
+    }
+  }), isMobile && /*#__PURE__*/React.createElement("div", {
+    style: {
+      flexBasis: "100%",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 8,
+      paddingLeft: 34
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 11,
+      color: C.textMid,
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      whiteSpace: "nowrap"
+    }
+  }, order.city || ""), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 11,
+      color: C.textLight,
+      flexShrink: 0
+    }
+  }, dateStr || "—"))), open && /*#__PURE__*/React.createElement("div", {
+    style: {
+      borderTop: "1px solid ".concat(C.borderLight),
+      padding: "12px 12px 14px",
+      background: C.surfaceAlt
+    }
+  }, editMode ? /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 10
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10,
+      fontWeight: 700,
+      color: C.textLight,
+      textTransform: "uppercase",
+      letterSpacing: ".6px"
+    }
+  }, "Upravit z\xE1znam"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8,
+      flexDirection: isMobile ? "column" : "row"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 2
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 9,
+      color: C.textLight,
+      fontWeight: 700,
+      textTransform: "uppercase",
+      letterSpacing: ".5px",
+      marginBottom: 3
+    }
+  }, "Z\xE1kazn\xEDk"), /*#__PURE__*/React.createElement("input", {
+    value: draft.name,
+    onChange: function onChange(e) {
+      return setDraft(function (d) {
+        return _objectSpread(_objectSpread({}, d), {}, {
+          name: e.target.value
+        });
+      });
+    },
+    style: inp,
+    onClick: function onClick(e) {
+      return e.stopPropagation();
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 2
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 9,
+      color: C.textLight,
+      fontWeight: 700,
+      textTransform: "uppercase",
+      letterSpacing: ".5px",
+      marginBottom: 3
+    }
+  }, "M\u011Bsto / Adresa"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 6
+    }
+  }, /*#__PURE__*/React.createElement("input", {
+    value: draft.city,
+    onChange: function onChange(e) {
+      return setDraft(function (d) {
+        return _objectSpread(_objectSpread({}, d), {}, {
+          city: e.target.value
+        });
+      });
+    },
+    style: inp,
+    onClick: function onClick(e) {
+      return e.stopPropagation();
+    }
+  }), /*#__PURE__*/React.createElement("button", {
+    onClick: function onClick(e) {
+      e.stopPropagation();
+      var q = (draft.city || "").trim();
+      if (!q) return;
+      var enc = encodeURIComponent(q);
+      var fallback = "https://mapy.com/?q=" + enc;
+      var isAndroid = /Android/i.test(navigator.userAgent || "");
+      var url = isAndroid ? "intent://mapy.com/?q=" + enc + "#Intent;scheme=https;package=cz.seznam.mapy;S.browser_fallback_url=" + encodeURIComponent(fallback) + ";end" : fallback;
+      window.open(url, "_blank");
+    },
+    title: "Otev\u0159\u00EDt v Mapy.com",
+    style: actBtn(!!(draft.city || "").trim())
+  }, "\uD83E\uDDED")))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8,
+      flexDirection: isMobile ? "column" : "row"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 9,
+      color: C.textLight,
+      fontWeight: 700,
+      textTransform: "uppercase",
+      letterSpacing: ".5px",
+      marginBottom: 3
+    }
+  }, "Telefon"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 6
+    }
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "tel",
+    value: draft.phone,
+    onChange: function onChange(e) {
+      return setDraft(function (d) {
+        return _objectSpread(_objectSpread({}, d), {}, {
+          phone: e.target.value
+        });
+      });
+    },
+    style: inp,
+    onClick: function onClick(e) {
+      return e.stopPropagation();
+    }
+  }), /*#__PURE__*/React.createElement("button", {
+    onClick: function onClick(e) {
+      e.stopPropagation();
+      var p = (draft.phone || "").replace(/\s+/g, "");
+      if (p) window.location.href = "tel:" + p;
+    },
+    title: "Vyto\u010Dit",
+    style: actBtn(!!(draft.phone || "").trim())
+  }, "\u260E\uFE0F"))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 9,
+      color: C.textLight,
+      fontWeight: 700,
+      textTransform: "uppercase",
+      letterSpacing: ".5px",
+      marginBottom: 3
+    }
+  }, "E-mail"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 6
+    }
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "email",
+    value: draft.email,
+    onChange: function onChange(e) {
+      return setDraft(function (d) {
+        return _objectSpread(_objectSpread({}, d), {}, {
+          email: e.target.value
+        });
+      });
+    },
+    style: inp,
+    onClick: function onClick(e) {
+      return e.stopPropagation();
+    }
+  }), /*#__PURE__*/React.createElement("button", {
+    onClick: function onClick(e) {
+      e.stopPropagation();
+      var em = (draft.email || "").trim();
+      if (em) window.location.href = "mailto:" + em;
+    },
+    title: "Napsat e-mail",
+    style: actBtn(!!(draft.email || "").trim())
+  }, "\u2709\uFE0F")))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 9,
+      color: C.textLight,
+      fontWeight: 700,
+      textTransform: "uppercase",
+      letterSpacing: ".5px",
+      marginBottom: 3
+    }
+  }, "Datum n\xE1v\u0161t\u011Bvy"), /*#__PURE__*/React.createElement("input", {
+    type: "date",
+    value: draft.visitDate,
+    onChange: function onChange(e) {
+      return setDraft(function (d) {
+        return _objectSpread(_objectSpread({}, d), {}, {
+          visitDate: e.target.value
+        });
+      });
+    },
+    style: inp,
+    onClick: function onClick(e) {
+      return e.stopPropagation();
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 9,
+      color: C.textLight,
+      fontWeight: 700,
+      textTransform: "uppercase",
+      letterSpacing: ".5px",
+      marginBottom: 3
+    }
+  }, "\u010Cas"), /*#__PURE__*/React.createElement("input", {
+    type: "time",
+    value: draft.visitTime,
+    onChange: function onChange(e) {
+      return setDraft(function (d) {
+        return _objectSpread(_objectSpread({}, d), {}, {
+          visitTime: e.target.value
+        });
+      });
+    },
+    style: inp,
+    onClick: function onClick(e) {
+      return e.stopPropagation();
+    }
+  }))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8,
+      marginTop: 8
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 9,
+      color: C.textLight,
+      fontWeight: 700,
+      textTransform: "uppercase",
+      letterSpacing: ".5px",
+      marginBottom: 3
+    }
+  }, "Follow-up 1"), /*#__PURE__*/React.createElement("input", {
+    type: "date",
+    value: draft.followup1Date || "",
+    onChange: function onChange(e) {
+      return setDraft(function (d) {
+        return _objectSpread(_objectSpread({}, d), {}, {
+          followup1Date: e.target.value
+        });
+      });
+    },
+    style: inp,
+    onClick: function onClick(e) {
+      return e.stopPropagation();
+    }
+  }), (draft.followup1Date || order.followup1CalendarEventId) && /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 9,
+      marginTop: 3,
+      color: order.followup1CalendarEventId ? C.greenBright : C.brown,
+      fontWeight: 600
+    }
+  }, order.followup1CalendarEventId ? "\uD83D\uDD04 v kalend\xE1\u0159i" : draft.followup1Date ? "\u26A0\uFE0F ulo\u017E\xED se do kalend\xE1\u0159e a\u017E po klik. na Ulo\u017Eit zm\u011Bny" : null)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 9,
+      color: C.textLight,
+      fontWeight: 700,
+      textTransform: "uppercase",
+      letterSpacing: ".5px",
+      marginBottom: 3
+    }
+  }, "Datum konce slevy"), /*#__PURE__*/React.createElement("input", {
+    type: "date",
+    value: draft.followup2Date || "",
+    onChange: function onChange(e) {
+      return setDraft(function (d) {
+        return _objectSpread(_objectSpread({}, d), {}, {
+          followup2Date: e.target.value
+        });
+      });
+    },
+    style: inp,
+    onClick: function onClick(e) {
+      return e.stopPropagation();
+    }
+  }), (draft.followup2Date || order.followup2CalendarEventId) && /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 9,
+      marginTop: 3,
+      color: order.followup2CalendarEventId ? C.greenBright : C.brown,
+      fontWeight: 600
+    }
+  }, order.followup2CalendarEventId ? "\uD83D\uDD04 v kalend\xE1\u0159i" : draft.followup2Date ? "\u26A0\uFE0F ulo\u017E\xED se do kalend\xE1\u0159e a\u017E po klik. na Ulo\u017Eit zm\u011Bny" : null))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8,
+      marginTop: 8
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 9,
+      color: C.textLight,
+      fontWeight: 700,
+      textTransform: "uppercase",
+      letterSpacing: ".5px",
+      marginBottom: 3
+    }
+  }, "Datum instalace"), /*#__PURE__*/React.createElement("input", {
+    type: "date",
+    value: draft.installDate || "",
+    onChange: function onChange(e) {
+      return setDraft(function (d) {
+        return _objectSpread(_objectSpread({}, d), {}, {
+          installDate: e.target.value
+        });
+      });
+    },
+    style: inp,
+    onClick: function onClick(e) {
+      return e.stopPropagation();
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 9,
+      color: C.textLight,
+      fontWeight: 700,
+      textTransform: "uppercase",
+      letterSpacing: ".5px",
+      marginBottom: 3
+    }
+  }, "Datum kontroly \uD83D\uDD14"), /*#__PURE__*/React.createElement("input", {
+    type: "date",
+    value: draft.reviewDate || "",
+    onChange: function onChange(e) {
+      return setDraft(function (d) {
+        return _objectSpread(_objectSpread({}, d), {}, {
+          reviewDate: e.target.value
+        });
+      });
+    },
+    style: inp,
+    onClick: function onClick(e) {
+      return e.stopPropagation();
+    }
+  }), (draft.reviewDate || order.reviewCalendarEventId) && /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 9,
+      marginTop: 3,
+      color: order.reviewCalendarEventId ? C.greenBright : C.orange,
+      fontWeight: 600
+    }
+  }, order.reviewCalendarEventId ? "\uD83D\uDD14 v kalend\xE1\u0159i" : draft.reviewDate ? "\u26A0\uFE0F ulo\u017E\xED se do kalend\xE1\u0159e a\u017E po klik. na Ulo\u017Eit zm\u011Bny" : null))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8,
+      marginTop: 2
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    onClick: function onClick(e) {
+      e.stopPropagation();
+      saveEdit();
+    },
+    style: {
+      flex: 2,
+      padding: "8px",
+      borderRadius: 7,
+      border: "none",
+      background: C.green,
+      color: "#fff",
+      fontSize: 12,
+      fontWeight: 700,
+      cursor: "pointer",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 5
+    }
+  }, /*#__PURE__*/React.createElement(Save, {
+    size: 12
+  }), " Ulo\u017Eit zm\u011Bny"), /*#__PURE__*/React.createElement("button", {
+    onClick: function onClick(e) {
+      e.stopPropagation();
+      setEditMode(false);
+    },
+    style: {
+      flex: 1,
+      padding: "8px",
+      borderRadius: 7,
+      border: "1px solid ".concat(C.border),
+      background: C.surface,
+      color: C.textMid,
+      fontSize: 12,
+      cursor: "pointer"
+    }
+  }, "Zru\u0161it"))) : /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "flex-start",
+      marginBottom: 10,
+      gap: 8
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexWrap: "wrap",
+      gap: 5
+    }
+  }, /*#__PURE__*/React.createElement(StatusChip, {
+    s: procSt
+  })), /*#__PURE__*/React.createElement("button", {
+    onClick: function onClick(e) {
+      e.stopPropagation();
+      if (!calToken && onConnectCal) onConnectCal();
+    },
+    title: calToken ? "Kalendář připojen" : "Kalendář není připojen — klikni pro připojení",
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 4,
+      padding: "3px 8px",
+      borderRadius: 10,
+      border: "none",
+      flexShrink: 0,
+      background: calToken ? C.greenPale : C.dangerPale,
+      color: calToken ? C.green : C.danger,
+      fontSize: 10,
+      fontWeight: 700,
+      cursor: calToken ? "default" : "pointer",
+      alignSelf: "center",
+      whiteSpace: "nowrap"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      width: 7,
+      height: 7,
+      borderRadius: "50%",
+      background: calToken ? C.green : C.danger,
+      flexShrink: 0
+    }
+  }), calToken ? "Kalendář připojen" : "Kalendář odpojen"), /*#__PURE__*/React.createElement("button", {
+    onClick: function onClick(e) {
+      return startEdit(e);
+    },
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 5,
+      padding: "5px 10px",
+      borderRadius: 6,
+      border: "1px solid ".concat(C.border),
+      background: C.surface,
+      color: C.textMid,
+      fontSize: 11,
+      fontWeight: 600,
+      cursor: "pointer",
+      flexShrink: 0
+    }
+  }, /*#__PURE__*/React.createElement(Edit3, {
+    size: 11
+  }), " Upravit"), /*#__PURE__*/React.createElement("a", {
+    href: order.planId ? "https://67myrda.github.io/goorn-IQ/?planId=".concat(encodeURIComponent(order.planId)) : "https://67myrda.github.io/goorn-IQ/?newFor=".concat(encodeURIComponent(order.id), "&name=").concat(encodeURIComponent(order.name || ""), "&city=").concat(encodeURIComponent(order.city || ""), "&notes=").concat(encodeURIComponent(order.notes || "")),
+    target: "_blank",
+    rel: "noopener",
+    onClick: function onClick(e) {
+      return e.stopPropagation();
+    },
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 5,
+      padding: "5px 10px",
+      borderRadius: 6,
+      border: "1px solid ".concat(order.planId ? C.green : C.border),
+      background: order.planId ? C.greenPale : C.surface,
+      color: order.planId ? C.green : C.textMid,
+      fontSize: 11,
+      fontWeight: 600,
+      cursor: "pointer",
+      flexShrink: 0,
+      textDecoration: "none"
+    }
+  }, "\uD83D\uDCD0 ", order.planId ? "Otev\u0159\xEDt IQ pl\xE1n" : "Vytvo\u0159it IQ pl\xE1n")), !editMode && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 9,
+      fontWeight: 700,
+      color: C.textLight,
+      textTransform: "uppercase",
+      letterSpacing: ".6px",
+      marginBottom: 5
+    }
+  }, "Pozn\xE1mky"), /*#__PURE__*/React.createElement("textarea", {
+    value: notes,
+    onChange: function onChange(e) {
+      return onNotes(e.target.value);
+    },
+    onClick: function onClick(e) {
+      return e.stopPropagation();
+    },
+    placeholder: "P\u0159idejte pozn\xE1mku\u2026",
+    rows: 3,
+    style: {
+      width: "100%",
+      resize: "vertical",
+      fontFamily: "inherit",
+      border: "1px solid ".concat(C.border),
+      borderRadius: 7,
+      padding: "8px 10px",
+      fontSize: 12.5,
+      color: C.text,
+      background: C.surface,
+      outline: "none",
+      lineHeight: 1.55,
+      boxSizing: "border-box"
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 9.5,
+      color: C.textLight,
+      marginTop: 3
+    }
+  }, "Ulo\u017Eeno automaticky do Firestore"), calMsg && /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 6,
+      fontSize: 11,
+      fontWeight: 600,
+      color: calMsg.includes('!') || calMsg.includes('Odebrán') ? C.greenBright : C.orange,
+      padding: "4px 8px",
+      borderRadius: 5,
+      background: C.surfaceAlt
+    }
+  }, calMsg), order.calendarEventId && !calBusy && /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 8,
+      display: "flex",
+      alignItems: "center",
+      gap: 8
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10,
+      color: C.greenBright,
+      display: "flex",
+      alignItems: "center",
+      gap: 4
+    }
+  }, /*#__PURE__*/React.createElement(CalendarCheck, {
+    size: 11,
+    color: C.greenBright,
+    strokeWidth: 2
+  }), "Synchronizov\xE1no s Google Kalend\xE1\u0159em"), /*#__PURE__*/React.createElement("button", {
+    onClick: removeCal,
+    style: {
+      fontSize: 10,
+      color: C.danger,
+      border: "1px solid ".concat(C.danger, "33"),
+      borderRadius: 5,
+      padding: "2px 7px",
+      background: C.dangerPale,
+      cursor: "pointer"
+    }
+  }, /*#__PURE__*/React.createElement(CalendarOff, {
+    size: 10,
+    color: C.danger,
+    strokeWidth: 2
+  }), " Odebrat")))), showPicker && /*#__PURE__*/React.createElement(ProcPicker, {
+    current: order.processStatus,
+    onChange: function onChange(v) {
+      return onUpdate(_objectSpread(_objectSpread({}, order), {}, {
+        processStatus: v
+      }));
+    },
+    onClose: function onClose() {
+      return setPicker(false);
+    }
+  }));
+}
+function StatusChip(_ref8) {
+  var s = _ref8.s;
+  var Icon = s.icon;
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: s.pale,
+      border: "1px solid ".concat(s.color, "44"),
+      borderRadius: 20,
+      padding: "3px 9px",
+      display: "flex",
+      alignItems: "center",
+      gap: 5,
+      fontSize: 11,
+      color: s.color,
+      fontWeight: 600
+    }
+  }, /*#__PURE__*/React.createElement(Icon, {
+    size: 10,
+    strokeWidth: 2
+  }), " ", s.label);
+}
+
+// ─── ADD ORDER MODAL ──────────────────────────────────────────────────────────
+function AddModal(_ref9) {
+  var year = _ref9.year,
+    maxNum = _ref9.maxNum,
+    onAdd = _ref9.onAdd,
+    onClose = _ref9.onClose,
+    calToken = _ref9.calToken,
+    onConnectCal = _ref9.onConnectCal;
+  var _useState19 = useState({
+      name: "",
+      city: "",
+      phone: "",
+      email: "",
+      visitDate: "",
+      visitTime: "",
+      processStatus: "call",
+      notes: ""
+    }),
+    _useState20 = _slicedToArray(_useState19, 2),
+    f = _useState20[0],
+    setF = _useState20[1];
+  var set = function set(k, v) {
+    return setF(function (p) {
+      return _objectSpread(_objectSpread({}, p), {}, _defineProperty({}, k, v));
+    });
+  };
+  var save = /*#__PURE__*/function () {
+    var _ref0 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee6() {
+      var newOrder, res, _t2;
+      return _regenerator().w(function (_context6) {
+        while (1) switch (_context6.p = _context6.n) {
+          case 0:
+            if (f.name.trim()) {
+              _context6.n = 1;
+              break;
+            }
+            return _context6.a(2);
+          case 1:
+            newOrder = {
+              id: uid(),
+              year: year,
+              num: maxNum + 1,
+              name: f.name.trim(),
+              city: f.city.trim(),
+              phone: (f.phone || "").trim(),
+              email: (f.email || "").trim(),
+              visitDate: f.visitDate,
+              visitTime: f.visitTime,
+              processStatus: f.processStatus,
+              realStatus: null,
+              finStatus: null,
+              deviceCount: 0,
+              notes: f.notes,
+              createdAt: new Date().toISOString()
+            }; // Auto-sync to calendar if date set and token available
+            if (!(f.visitDate && calToken)) {
+              _context6.n = 5;
+              break;
+            }
+            _context6.p = 2;
+            _context6.n = 3;
+            return calApi.create(newOrder, calToken);
+          case 3:
+            res = _context6.v;
+            if (res.id) newOrder.calendarEventId = res.id;
+            _context6.n = 5;
+            break;
+          case 4:
+            _context6.p = 4;
+            _t2 = _context6.v;
+          case 5:
+            onAdd(newOrder);
+            onClose();
+          case 6:
+            return _context6.a(2);
+        }
+      }, _callee6, null, [[2, 4]]);
+    }));
+    return function save() {
+      return _ref0.apply(this, arguments);
+    };
+  }();
+  var inp = {
+    width: "100%",
+    border: "1px solid ".concat(C.border),
+    borderRadius: 7,
+    padding: "8px 10px",
+    fontSize: 13,
+    color: C.text,
+    background: C.surface,
+    fontFamily: "inherit",
+    outline: "none",
+    boxSizing: "border-box"
+  };
+  var lbl = {
+    display: "block",
+    fontSize: 9,
+    fontWeight: 700,
+    color: C.textLight,
+    textTransform: "uppercase",
+    letterSpacing: ".6px",
+    marginBottom: 4
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: "fixed",
+      inset: 0,
+      background: "rgba(20,15,8,.5)",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      zIndex: 300,
+      padding: 16
+    },
+    onClick: onClose
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: C.surface,
+      borderRadius: 14,
+      padding: 24,
+      width: "100%",
+      maxWidth: 420,
+      maxHeight: "92vh",
+      overflowY: "auto",
+      boxShadow: "0 12px 48px rgba(0,0,0,.25)"
+    },
+    onClick: function onClick(e) {
+      return e.stopPropagation();
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      marginBottom: 18
+    }
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 15,
+      fontWeight: 800,
+      color: C.text
+    }
+  }, "Nov\xE1 zak\xE1zka"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      color: C.textLight
+    }
+  }, "#", maxNum + 1, " \xB7 rok ", year)), /*#__PURE__*/React.createElement("button", {
+    onClick: onClose,
+    style: {
+      width: 28,
+      height: 28,
+      borderRadius: 6,
+      border: "1px solid ".concat(C.border),
+      background: C.surfaceAlt,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      cursor: "pointer"
+    }
+  }, /*#__PURE__*/React.createElement(X, {
+    size: 13,
+    color: C.textMid
+  }))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 13
+    }
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    style: lbl
+  }, "Z\xE1kazn\xEDk *"), /*#__PURE__*/React.createElement("input", {
+    value: f.name,
+    onChange: function onChange(e) {
+      return set("name", e.target.value);
+    },
+    placeholder: "P\u0159\xEDjmen\xED, Jm\xE9no",
+    style: inp,
+    onKeyDown: function onKeyDown(e) {
+      return e.key === "Enter" && save();
+    }
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    style: lbl
+  }, "M\u011Bsto / Adresa"), /*#__PURE__*/React.createElement("input", {
+    value: f.city,
+    onChange: function onChange(e) {
+      return set("city", e.target.value);
+    },
+    placeholder: "Trutnov",
+    style: inp
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 10
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: lbl
+  }, "Telefon"), /*#__PURE__*/React.createElement("input", {
+    type: "tel",
+    value: f.phone,
+    onChange: function onChange(e) {
+      return set("phone", e.target.value);
+    },
+    placeholder: "777 123 456",
+    style: inp
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: lbl
+  }, "E-mail"), /*#__PURE__*/React.createElement("input", {
+    type: "email",
+    value: f.email,
+    onChange: function onChange(e) {
+      return set("email", e.target.value);
+    },
+    placeholder: "jmeno@email.cz",
+    style: inp
+  }))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 10
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: lbl
+  }, "Datum n\xE1v\u0161t\u011Bvy"), /*#__PURE__*/React.createElement("input", {
+    type: "date",
+    value: f.visitDate,
+    onChange: function onChange(e) {
+      return set("visitDate", e.target.value);
+    },
+    style: inp
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: lbl
+  }, "\u010Cas"), /*#__PURE__*/React.createElement("input", {
+    type: "time",
+    value: f.visitTime,
+    onChange: function onChange(e) {
+      return set("visitTime", e.target.value);
+    },
+    style: inp
+  }))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    style: lbl
+  }, "Po\u010D\xE1te\u010Dn\xED status"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexWrap: "wrap",
+      gap: 5,
+      marginTop: 2
+    }
+  }, PROC.slice(0, 5).map(function (s) {
+    var Icon = s.icon;
+    var active = f.processStatus === s.id;
+    return /*#__PURE__*/React.createElement("button", {
+      key: s.id,
+      onClick: function onClick() {
+        return set("processStatus", s.id);
+      },
+      style: {
+        display: "flex",
+        alignItems: "center",
+        gap: 4,
+        padding: "4px 9px",
+        borderRadius: 6,
+        cursor: "pointer",
+        fontSize: 11,
+        background: active ? s.pale : C.surfaceAlt,
+        border: "1px solid ".concat(active ? s.color : C.border),
+        color: active ? s.color : C.textMid,
+        fontWeight: active ? 700 : 500
+      }
+    }, /*#__PURE__*/React.createElement(Icon, {
+      size: 10,
+      strokeWidth: 2
+    }), s.label);
+  }))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    style: lbl
+  }, "Pozn\xE1mky"), /*#__PURE__*/React.createElement("textarea", {
+    value: f.notes,
+    onChange: function onChange(e) {
+      return set("notes", e.target.value);
+    },
+    placeholder: "Voliteln\xE9\u2026",
+    rows: 2,
+    style: _objectSpread(_objectSpread({}, inp), {}, {
+      resize: "vertical",
+      lineHeight: 1.5
+    })
+  }))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8,
+      marginTop: 18
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    onClick: onClose,
+    style: {
+      flex: 1,
+      padding: "10px",
+      borderRadius: 8,
+      border: "1px solid ".concat(C.border),
+      background: C.surfaceAlt,
+      color: C.textMid,
+      fontSize: 13,
+      fontWeight: 600,
+      cursor: "pointer"
+    }
+  }, "Zru\u0161it"), /*#__PURE__*/React.createElement("button", {
+    onClick: save,
+    style: {
+      flex: 2,
+      padding: "10px",
+      borderRadius: 8,
+      border: "none",
+      background: f.name.trim() ? C.green : "#aaa",
+      color: "#fff",
+      fontSize: 13,
+      fontWeight: 700,
+      cursor: "pointer"
+    }
+  }, "+ P\u0159idat #", maxNum + 1))));
+}
+
+// ─── DASHBOARD ────────────────────────────────────────────────────────────────
+function Dashboard(_ref1) {
+  var orders = _ref1.orders,
+    year = _ref1.year,
+    filter = _ref1.filter,
+    onFilter = _ref1.onFilter;
+  var _useHideFinance = useHideFinance(),
+    _useHideFinance2 = _slicedToArray(_useHideFinance, 2),
+    hideFinance = _useHideFinance2[0],
+    setHideFinance = _useHideFinance2[1];
+  var _useDue2Threshold = useDue2Threshold(),
+    _useDue2Threshold2 = _slicedToArray(_useDue2Threshold, 2),
+    due2Threshold = _useDue2Threshold2[0],
+    setDue2Threshold = _useDue2Threshold2[1];
+  var yo = orders.filter(function (o) {
+    return o.year === year;
+  });
+  var total = yo.length;
+  var real = yo.filter(function (o) {
+    return o.processStatus === "real" || o.processStatus === "withdrawn";
+  }).length;
+  var actv = yo.filter(function (o) {
+    return !["done", "cancelled", "cancelledR", "withdrawn"].includes(o.processStatus);
+  }).length;
+  var finished = yo.filter(function (o) {
+    return ["real", "cancelled", "cancelledR", "withdrawn"].includes(o.processStatus);
+  }).length;
+  var totalDevices = yo.filter(function (o) {
+    return o.processStatus === "real" || o.processStatus === "withdrawn";
+  }).reduce(function (s, o) {
+    return s + (o.deviceCount != null ? o.deviceCount : 1);
+  }, 0);
+  var rateByOrders = finished > 0 ? Math.round(real / finished * 100) : 0;
+  var rateByDevices = finished > 0 ? Math.round(totalDevices / finished * 100) : 0;
+  var procC = Object.fromEntries(PROC.map(function (s) {
+    return [s.id, yo.filter(function (o) {
+      return o.processStatus === s.id;
+    }).length];
+  }));
+  // Finance: počet přístrojů × hodnota provize
+  var finDevices = Object.fromEntries(FIN.slice(1).map(function (s) {
+    return [s.id, orders.filter(function (o) {
+      return finIdOf(o) === s.id;
+    }).reduce(function (sum, o) {
+      return sum + (o.deviceCount != null ? o.deviceCount : 1);
+    }, 0)];
+  }));
+  var due2EligibleCount = orders.filter(function (o) {
+    return isDue2Eligible(o, due2Threshold);
+  }).length;
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: 18,
+      display: "flex",
+      flexDirection: "column",
+      gap: 14
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8,
+      flexWrap: "wrap"
+    }
+  }, [{
+    label: "Celkem",
+    value: total,
+    color: C.brown
+  }, {
+    label: "Aktivní",
+    value: actv,
+    color: C.orange
+  }, {
+    label: "Realizace",
+    value: real,
+    color: C.greenBright
+  }, {
+    label: "Přístroje",
+    value: totalDevices,
+    color: C.green
+  }, {
+    label: "Úsp. / zakázky",
+    value: "".concat(rateByOrders, " %"),
+    color: C.greenBright,
+    sub: "z ".concat(finished, " ukon\u010Den\xFDch")
+  }, {
+    label: "Úsp. / přístroje",
+    value: "".concat(rateByDevices, " %"),
+    color: C.green,
+    sub: "".concat(totalDevices, " ks / ").concat(finished, " zak\xE1zek")
+  }].map(function (_ref10) {
+    var label = _ref10.label,
+      value = _ref10.value,
+      color = _ref10.color,
+      sub = _ref10.sub;
+    return /*#__PURE__*/React.createElement("div", {
+      key: label,
+      style: {
+        flex: 1,
+        minWidth: 75,
+        background: C.surface,
+        border: "1px solid ".concat(C.border),
+        borderRadius: 10,
+        padding: "10px 10px"
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 8,
+        color: C.textLight,
+        fontWeight: 700,
+        textTransform: "uppercase",
+        letterSpacing: ".4px",
+        marginBottom: 2
+      }
+    }, label), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 20,
+        fontWeight: 800,
+        color: color,
+        lineHeight: 1
+      }
+    }, value), sub && /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 7.5,
+        color: C.textLight,
+        marginTop: 2
+      }
+    }, sub));
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: C.surface,
+      border: "1px solid ".concat(C.border),
+      borderRadius: 12,
+      padding: 12
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 9,
+      fontWeight: 700,
+      color: C.textLight,
+      textTransform: "uppercase",
+      letterSpacing: ".6px",
+      marginBottom: 10
+    }
+  }, "Procesn\xED statusy \xB7 ", year), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 5,
+      flexWrap: "wrap"
+    }
+  }, PROC.map(function (s) {
+    return /*#__PURE__*/React.createElement(Tile, {
+      key: s.id,
+      status: s,
+      count: procC[s.id] || 0,
+      active: filter === s.id,
+      onClick: function onClick() {
+        return onFilter(filter === s.id ? null : s.id);
+      }
+    });
+  }))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: C.surface,
+      border: "1px solid ".concat(C.border),
+      borderRadius: 12,
+      padding: 12
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      marginBottom: 10
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 9,
+      fontWeight: 700,
+      color: C.textLight,
+      textTransform: "uppercase",
+      letterSpacing: ".6px"
+    }
+  }, "Finan\u010Dn\xED p\u0159ehled \xB7 ", /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: C.orange
+    }
+  }, "v\u0161echny roky")), /*#__PURE__*/React.createElement("button", {
+    onClick: function onClick() {
+      return setHideFinance(!hideFinance);
+    },
+    title: hideFinance ? "Zobrazit částky" : "Skrýt částky",
+    style: {
+      width: 26,
+      height: 26,
+      borderRadius: 6,
+      border: "1px solid ".concat(C.border),
+      background: hideFinance ? C.surfaceAlt : "transparent",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      cursor: "pointer",
+      flexShrink: 0
+    }
+  }, hideFinance ? /*#__PURE__*/React.createElement(EyeOff, {
+    size: 14,
+    color: C.textMid,
+    strokeWidth: 2
+  }) : /*#__PURE__*/React.createElement(Eye, {
+    size: 14,
+    color: C.textMid,
+    strokeWidth: 2
+  }))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 5
+    }
+  }, FIN.slice(1).map(function (s) {
+    return /*#__PURE__*/React.createElement(Tile, {
+      key: s.id,
+      status: s,
+      count: finDevices[s.id] || 0,
+      active: filter === "fin-".concat(s.id),
+      onClick: function onClick() {
+        return onFilter(filter === "fin-".concat(s.id) ? null : "fin-".concat(s.id));
+      },
+      kc: (finDevices[s.id] || 0) * s.value,
+      hideValue: hideFinance
+    });
+  }), /*#__PURE__*/React.createElement(Tile, {
+    key: "due2eligible",
+    status: DUE2_ELIGIBLE_STATUS,
+    count: due2EligibleCount,
+    active: filter === "due2eligible",
+    onClick: function onClick() {
+      return onFilter(filter === "due2eligible" ? null : "due2eligible");
+    }
+  }))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 5,
+      marginTop: 6,
+      fontSize: 10,
+      color: C.textLight
+    }
+  }, "\u2265", /*#__PURE__*/React.createElement("input", {
+    type: "number",
+    min: 1,
+    max: 36,
+    value: due2Threshold,
+    onChange: function onChange(e) {
+      var v = parseInt(e.target.value, 10);
+      if (!isNaN(v) && v > 0) setDue2Threshold(v);
+    },
+    style: {
+      width: 36,
+      padding: "2px 4px",
+      border: "1px solid ".concat(C.border),
+      borderRadius: 5,
+      fontSize: 10,
+      textAlign: "center",
+      background: C.surface,
+      color: C.text
+    }
+  }), "m\u011bs\xEDc\u016f od instalace \u2192 n\xE1rok na 2. \u010d\xE1st"));
+}
+
+// ─── ORDERS VIEW ─────────────────────────────────────────────────────────────
+function OrdersView(_ref11) {
+  var orders = _ref11.orders,
+    year = _ref11.year,
+    filter = _ref11.filter,
+    onFilter = _ref11.onFilter,
+    onUpdate = _ref11.onUpdate,
+    onAdd = _ref11.onAdd,
+    calToken = _ref11.calToken,
+    onConnectCal = _ref11.onConnectCal,
+    onCalTokenInvalid = _ref11.onCalTokenInvalid,
+    openOrderId = _ref11.openOrderId;
+  var _useState21 = useState(""),
+    _useState22 = _slicedToArray(_useState21, 2),
+    search = _useState22[0],
+    setSearch = _useState22[1];
+  var _useState23 = useState(false),
+    _useState24 = _slicedToArray(_useState23, 2),
+    showAdd = _useState24[0],
+    setShowAdd = _useState24[1];
+  var _useDue2ThresholdOV = useDue2Threshold(),
+    _useDue2ThresholdOV2 = _slicedToArray(_useDue2ThresholdOV, 2),
+    due2Threshold = _useDue2ThresholdOV2[0];
+  var list = filter === "due2eligible" ? orders.slice() : orders.filter(function (o) {
+    return o.year === year;
+  });
+  if (filter === "due2eligible") {
+    list = list.filter(function (o) {
+      return isDue2Eligible(o, due2Threshold);
+    });
+  } else if (filter && !filter.startsWith("fin-")) {
+    list = list.filter(function (o) {
+      return o.processStatus === filter;
+    });
+  } else if (filter && filter.startsWith("fin-")) {
+    list = list.filter(function (o) {
+      return finIdOf(o) === filter.replace("fin-", "");
+    });
+  }
+  if (search.trim()) {
+    var q = search.toLowerCase();
+    list = list.filter(function (o) {
+      var _o$name, _o$city;
+      return ((_o$name = o.name) === null || _o$name === void 0 ? void 0 : _o$name.toLowerCase().includes(q)) || ((_o$city = o.city) === null || _o$city === void 0 ? void 0 : _o$city.toLowerCase().includes(q));
+    });
+  }
+  list = list.sort(function (a, b) {
+    return b.num - a.num;
+  });
+  var maxNum = Math.max.apply(Math, [0].concat(_toConsumableArray(orders.filter(function (o) {
+    return o.year === year;
+  }).map(function (o) {
+    return o.num;
+  }))));
+  var activeFilter = filter === "due2eligible" ? DUE2_ELIGIBLE_STATUS : filter && !filter.startsWith("fin-") ? procById[filter] : filter !== null && filter !== void 0 && filter.startsWith("fin-") ? finById[filter.replace("fin-", "")] : null;
+  return /*#__PURE__*/React.createElement("div", {
+    id: "print-area",
+    style: {
+      padding: 18,
+      display: "flex",
+      flexDirection: "column",
+      gap: 12
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "no-print",
+    style: {
+      display: "flex",
+      gap: 8,
+      alignItems: "center"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1,
+      display: "flex",
+      alignItems: "center",
+      gap: 8,
+      background: C.surface,
+      border: "1px solid ".concat(C.border),
+      borderRadius: 8,
+      padding: "8px 12px"
+    }
+  }, /*#__PURE__*/React.createElement(Search, {
+    size: 13,
+    color: C.textLight
+  }), /*#__PURE__*/React.createElement("input", {
+    value: search,
+    onChange: function onChange(e) {
+      return setSearch(e.target.value);
+    },
+    placeholder: "Jm\xE9no nebo m\u011Bsto\u2026",
+    style: {
+      border: "none",
+      background: "transparent",
+      fontSize: 13,
+      color: C.text,
+      outline: "none",
+      flex: 1,
+      fontFamily: "inherit"
+    }
+  }), search && /*#__PURE__*/React.createElement("button", {
+    onClick: function onClick() {
+      return setSearch("");
+    },
+    style: {
+      border: "none",
+      background: "none",
+      cursor: "pointer",
+      color: C.textLight
+    }
+  }, /*#__PURE__*/React.createElement(X, {
+    size: 12
+  }))), /*#__PURE__*/React.createElement("button", {
+    onClick: function onClick() {
+      return setShowAdd(true);
+    },
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 6,
+      background: C.green,
+      border: "none",
+      borderRadius: 8,
+      padding: "9px 14px",
+      color: "#fff",
+      fontSize: 13,
+      fontWeight: 700,
+      cursor: "pointer",
+      whiteSpace: "nowrap"
+    }
+  }, /*#__PURE__*/React.createElement(Plus, {
+    size: 14
+  }), "P\u0159idat")), activeFilter && /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 8
+    }
+  }, /*#__PURE__*/React.createElement(StatusChip, {
+    s: activeFilter
+  }), /*#__PURE__*/React.createElement("button", {
+    onClick: function onClick() {
+      return onFilter(null);
+    },
+    style: {
+      border: "none",
+      background: "none",
+      cursor: "pointer",
+      color: C.textLight,
+      display: "flex",
+      alignItems: "center"
+    }
+  }, /*#__PURE__*/React.createElement(X, {
+    size: 12
+  })), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 11,
+      color: C.textLight
+    }
+  }, list.length, " zak\xE1zek")), list.length === 0 ? /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: 40,
+      textAlign: "center",
+      color: C.textLight,
+      fontSize: 13,
+      background: C.surface,
+      border: "1px solid ".concat(C.border),
+      borderRadius: 10
+    }
+  }, orders.filter(function (o) {
+    return o.year === year;
+  }).length === 0 ? "Rok ".concat(year, " nem\xE1 \u017E\xE1dn\xE9 zak\xE1zky.") : "Žádné zakázky odpovídají filtru.") : /*#__PURE__*/React.createElement("div", null, list.map(function (o) {
+    return /*#__PURE__*/React.createElement(OrderRow, {
+      key: o.id,
+      order: o,
+      onUpdate: onUpdate,
+      calToken: calToken,
+      onConnectCal: onConnectCal,
+      onCalTokenInvalid: onCalTokenInvalid,
+      autoOpenId: openOrderId
+    });
+  })), showAdd && /*#__PURE__*/React.createElement(AddModal, {
+    year: year,
+    maxNum: maxNum,
+    onAdd: onAdd,
+    onClose: function onClose() {
+      return setShowAdd(false);
+    },
+    calToken: calToken,
+    onConnectCal: onConnectCal
+  }));
+}
+
+// ─── STATISTICS ───────────────────────────────────────────────────────────────
+function Stats(_ref12) {
+  var orders = _ref12.orders,
+    year = _ref12.year;
+  var _useHideFinanceS = useHideFinance(),
+    _useHideFinanceS2 = _slicedToArray(_useHideFinanceS, 2),
+    hideFinance = _useHideFinanceS2[0];
+  var _useStateSummary = useState(false),
+    _useStateSummary2 = _slicedToArray(_useStateSummary, 2),
+    copiedSummary = _useStateSummary2[0],
+    setCopiedSummary = _useStateSummary2[1];
+  var yo = orders.filter(function (o) {
+    return o.year === year;
+  });
+  var total = yo.length;
+  if (total === 0) return /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: 32,
+      textAlign: "center",
+      color: C.textLight,
+      fontSize: 13
+    }
+  }, "Rok ", year, " nem\xE1 \u017E\xE1dn\xE1 data.");
+  var real = yo.filter(function (o) {
+    return o.processStatus === "real" || o.processStatus === "withdrawn";
+  }).length;
+  var cancelled = yo.filter(function (o) {
+    return o.processStatus === "cancelled" || o.processStatus === "cancelledR";
+  }).length;
+  var finished = real + cancelled;
+  var convRate = finished > 0 ? Math.round(real / finished * 100) : 0;
+  var totalDevices = yo.filter(function (o) {
+    return o.processStatus === "real" || o.processStatus === "withdrawn";
+  }).reduce(function (s, o) {
+    return s + (o.deviceCount != null ? o.deviceCount : 1);
+  }, 0);
+  var deviceRate = finished > 0 ? Math.round(totalDevices / finished * 100) : 0;
+  var thinking = yo.filter(function (o) {
+    return o.processStatus === "thinking";
+  }).length;
+  var copySummary = function copySummary() {
+    var text = "\u2022\u2022\u2022" + year + " \xA9\uFE0F} \uD83E\uDDF1 " + total + " \u274C " + cancelled + " \u2705 " + real + " " + convRate + "% [" + deviceRate + "%] \uD83E\uDD14 " + thinking;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        setCopiedSummary(true);
+        setTimeout(function () {
+          return setCopiedSummary(false);
+        }, 1800);
+      });
+    }
+  };
+  var monthly = {};
+  yo.forEach(function (o) {
+    if (!o.visitDate) return;
+    if (o.processStatus === "done") return; // zrušeno bez prohlídky = nebyla návštěva
+    var m = new Date(o.visitDate + "T00:00:00").getMonth();
+    if (!monthly[m]) monthly[m] = {
+      total: 0,
+      real: 0
+    };
+    monthly[m].total++;
+    if (o.processStatus === "real" || o.processStatus === "withdrawn") monthly[m].real++;
+  });
+  var mKeys = Object.keys(monthly).map(Number).sort(function (a, b) {
+    return a - b;
+  });
+  var maxM = Math.max.apply(Math, _toConsumableArray(mKeys.map(function (k) {
+    return monthly[k].total;
+  })).concat([1]));
+  var procData = PROC.map(function (s) {
+    return _objectSpread(_objectSpread({}, s), {}, {
+      count: yo.filter(function (o) {
+        return o.processStatus === s.id;
+      }).length
+    });
+  }).filter(function (s) {
+    return s.count > 0;
+  }).sort(function (a, b) {
+    return b.count - a.count;
+  });
+  var maxP = Math.max.apply(Math, _toConsumableArray(procData.map(function (s) {
+    return s.count;
+  })).concat([1]));
+  var card = function card(label, value, color, Icon) {
+    return /*#__PURE__*/React.createElement("div", {
+      style: {
+        flex: 1,
+        background: C.surface,
+        border: "1px solid ".concat(C.border),
+        borderRadius: 10,
+        padding: "12px 14px",
+        display: "flex",
+        alignItems: "center",
+        gap: 10
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: 34,
+        height: 34,
+        borderRadius: 8,
+        background: "".concat(color, "22"),
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        flexShrink: 0
+      }
+    }, /*#__PURE__*/React.createElement(Icon, {
+      size: 16,
+      color: color,
+      strokeWidth: 2
+    })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 9,
+        color: C.textLight,
+        fontWeight: 700,
+        textTransform: "uppercase",
+        letterSpacing: ".5px"
+      }
+    }, label), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 22,
+        fontWeight: 800,
+        color: color,
+        lineHeight: 1.1
+      }
+    }, value)));
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    id: "print-area",
+    style: {
+      padding: 18,
+      display: "flex",
+      flexDirection: "column",
+      gap: 14
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      flexWrap: "wrap",
+      gap: 8
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 13,
+      fontWeight: 800,
+      color: C.text
+    }
+  }, "Statistiky \xB7 ", year), /*#__PURE__*/React.createElement("button", {
+    onClick: copySummary,
+    className: "no-print",
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 6,
+      padding: "7px 12px",
+      borderRadius: 8,
+      border: "1px solid ".concat(C.border),
+      background: copiedSummary ? C.greenBright : C.surface,
+      color: copiedSummary ? "#fff" : C.text,
+      fontSize: 12,
+      fontWeight: 700,
+      cursor: "pointer"
+    }
+  }, copiedSummary ? "\u2705 Zkop\xEDrov\xE1no" : "\uD83D\uDCCB Kop\xEDrovat ro\u010Dn\xED souhrn")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8,
+      flexWrap: "wrap"
+    }
+  }, card("Celkem zakázek", total, C.brown, Target), card("Realizace", real, C.greenBright, CheckCircle2), card("Přístroje celkem", totalDevices, C.green, Wrench), card("Nerealizováno", cancelled, "#C0502A", PackageX), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8,
+      flex: "1 1 100%",
+      flexWrap: "wrap"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1,
+      background: C.surface,
+      border: "1px solid ".concat(C.border),
+      borderRadius: 10,
+      padding: "12px 14px",
+      display: "flex",
+      alignItems: "center",
+      gap: 10
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 34,
+      height: 34,
+      borderRadius: 8,
+      background: "".concat(C.greenBright, "22"),
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      flexShrink: 0
+    }
+  }, /*#__PURE__*/React.createElement(TrendingUp, {
+    size: 16,
+    color: C.greenBright,
+    strokeWidth: 2
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 8,
+      color: C.textLight,
+      fontWeight: 700,
+      textTransform: "uppercase",
+      letterSpacing: ".5px"
+    }
+  }, "\xDAsp\u011B\u0161nost / zak\xE1zky"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 22,
+      fontWeight: 800,
+      color: C.greenBright,
+      lineHeight: 1.1
+    }
+  }, convRate, " %"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 9,
+      color: C.textLight
+    }
+  }, "z ", finished, " ukon\u010Den\xFDch"))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1,
+      background: C.surface,
+      border: "1px solid ".concat(C.border),
+      borderRadius: 10,
+      padding: "12px 14px",
+      display: "flex",
+      alignItems: "center",
+      gap: 10
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 34,
+      height: 34,
+      borderRadius: 8,
+      background: "".concat(C.green, "22"),
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      flexShrink: 0
+    }
+  }, /*#__PURE__*/React.createElement(TrendingUp, {
+    size: 16,
+    color: C.green,
+    strokeWidth: 2
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 8,
+      color: C.textLight,
+      fontWeight: 700,
+      textTransform: "uppercase",
+      letterSpacing: ".5px"
+    }
+  }, "\xDAsp\u011B\u0161nost / p\u0159\xEDstroje"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 22,
+      fontWeight: 800,
+      color: C.green,
+      lineHeight: 1.1
+    }
+  }, deviceRate, " %"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 9,
+      color: C.textLight
+    }
+  }, totalDevices, " ks / ", finished, " zak\xE1zek"))))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: C.surface,
+      border: "1px solid ".concat(C.border),
+      borderRadius: 12,
+      padding: 16
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10,
+      fontWeight: 700,
+      color: C.textLight,
+      textTransform: "uppercase",
+      letterSpacing: ".6px",
+      marginBottom: 14
+    }
+  }, "Distribuce status\u016F"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 8
+    }
+  }, procData.map(function (s) {
+    var Icon = s.icon;
+    var pct = Math.round(s.count / maxP * 100);
+    return /*#__PURE__*/React.createElement("div", {
+      key: s.id,
+      style: {
+        display: "flex",
+        alignItems: "center",
+        gap: 10
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: 20,
+        height: 20,
+        borderRadius: 5,
+        background: "".concat(s.color, "28"),
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        flexShrink: 0
+      }
+    }, /*#__PURE__*/React.createElement(Icon, {
+      size: 11,
+      color: s.color,
+      strokeWidth: 2
+    })), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 11,
+        color: C.textMid,
+        width: 130,
+        flexShrink: 0
+      }
+    }, s.label), /*#__PURE__*/React.createElement("div", {
+      style: {
+        flex: 1,
+        height: 18,
+        background: C.surfaceAlt,
+        borderRadius: 4,
+        overflow: "hidden"
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: "".concat(pct, "%"),
+        height: "100%",
+        background: s.color,
+        borderRadius: 4,
+        opacity: .85
+      }
+    })), /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: 28,
+        textAlign: "right",
+        fontSize: 12,
+        fontWeight: 700,
+        color: s.color,
+        flexShrink: 0
+      }
+    }, s.count), /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: 36,
+        textAlign: "right",
+        fontSize: 10,
+        color: C.textLight,
+        flexShrink: 0
+      }
+    }, Math.round(s.count / total * 100), " %"));
+  }))), mKeys.length > 0 && /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: C.surface,
+      border: "1px solid ".concat(C.border),
+      borderRadius: 12,
+      padding: 16
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10,
+      fontWeight: 700,
+      color: C.textLight,
+      textTransform: "uppercase",
+      letterSpacing: ".6px",
+      marginBottom: 14
+    }
+  }, "M\u011Bs\xED\u010Dn\xED aktivita \xB7 ", year), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "flex-end",
+      gap: 6,
+      height: 100
+    }
+  }, mKeys.map(function (m) {
+    var d = monthly[m];
+    var hT = Math.round(d.total / maxM * 80) + 10;
+    var hR = Math.round(d.real / d.total * hT);
+    return /*#__PURE__*/React.createElement("div", {
+      key: m,
+      style: {
+        flex: 1,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        gap: 4
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 10,
+        fontWeight: 700,
+        color: C.textMid,
+        whiteSpace: "nowrap"
+      }
+    }, d.total, "/", /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: C.greenBright,
+        fontWeight: 800
+      }
+    }, d.real)), /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: "100%",
+        height: hT,
+        borderRadius: "5px 5px 0 0",
+        background: C.greenBrightPale,
+        border: "1px solid ".concat(C.greenBright, "33"),
+        position: "relative",
+        overflow: "hidden"
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: "absolute",
+        bottom: 0,
+        left: 0,
+        right: 0,
+        height: hR > 0 ? "".concat(Math.round(hR / hT * 100), "%") : "0",
+        background: C.greenBright,
+        opacity: .75
+      }
+    })), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 9,
+        color: C.textLight
+      }
+    }, MONTHS[m]));
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 12,
+      marginTop: 10,
+      flexWrap: "wrap"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 5,
+      fontSize: 10,
+      color: C.textLight
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 10,
+      height: 10,
+      borderRadius: 2,
+      background: C.greenBrightPale,
+      border: "1px solid ".concat(C.greenBright, "44")
+    }
+  }), "N\xE1v\u0161t\u011Bvy"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 5,
+      fontSize: 10,
+      color: C.textLight
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 10,
+      height: 10,
+      borderRadius: 2,
+      background: C.greenBright,
+      opacity: .75
+    }
+  }), "Realizace"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10,
+      color: C.textLight,
+      marginLeft: "auto"
+    }
+  }, "\u010D\xEDslo nad sloupcem = n\xE1v\u0161t\u011Bvy / realizace"))), [year - 1, year - 2].some(function (y) {
+    return orders.some(function (o) {
+      return o.year === y;
+    });
+  }) && /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: C.surface,
+      border: "1px solid ".concat(C.border),
+      borderRadius: 12,
+      padding: 16
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10,
+      fontWeight: 700,
+      color: C.textLight,
+      textTransform: "uppercase",
+      letterSpacing: ".6px",
+      marginBottom: 12
+    }
+  }, "Porovn\xE1n\xED rok\u016F"), [year - 2, year - 1, year].filter(function (y) {
+    return orders.some(function (o) {
+      return o.year === y;
+    });
+  }).map(function (y) {
+    var d = orders.filter(function (o) {
+      return o.year === y;
+    });
+    var r = d.filter(function (o) {
+      return o.processStatus === "real";
+    }).length;
+    var t = d.length;
+    var rate = t > 0 ? Math.round(r / t * 100) : 0;
+    return /*#__PURE__*/React.createElement("div", {
+      key: y,
+      style: {
+        display: "flex",
+        alignItems: "center",
+        gap: 10,
+        marginBottom: 8
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: 36,
+        fontSize: 11,
+        fontWeight: 700,
+        color: C.text
+      }
+    }, y), /*#__PURE__*/React.createElement("div", {
+      style: {
+        flex: 1,
+        height: 20,
+        background: C.surfaceAlt,
+        borderRadius: 4,
+        overflow: "hidden"
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: "".concat(rate, "%"),
+        height: "100%",
+        background: C.greenBright,
+        borderRadius: 4,
+        opacity: .8
+      }
+    })), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 11,
+        fontWeight: 700,
+        color: C.greenBright,
+        width: 40,
+        textAlign: "right"
+      }
+    }, rate, " %"), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 10,
+        color: C.textLight,
+        width: 60
+      }
+    }, r, "/", t, " real."));
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: C.surface,
+      border: "1px solid ".concat(C.border),
+      borderRadius: 12,
+      padding: 16
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10,
+      fontWeight: 700,
+      color: C.textLight,
+      textTransform: "uppercase",
+      letterSpacing: ".6px",
+      marginBottom: 14
+    }
+  }, "Finan\u010Dn\xED stav \xB7 ", /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: C.orange
+    }
+  }, "v\u0161echny roky")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 10
+    }
+  }, FIN.slice(1).map(function (s) {
+    var Icon = s.icon;
+    var cnt = orders.filter(function (o) {
+      return finIdOf(o) === s.id;
+    }).reduce(function (sum, o) {
+      return sum + (o.deviceCount != null ? o.deviceCount : 1);
+    }, 0);
+    return /*#__PURE__*/React.createElement("div", {
+      key: s.id,
+      style: {
+        flex: 1,
+        background: s.pale,
+        border: "1px solid ".concat(s.color, "33"),
+        borderRadius: 10,
+        padding: "12px",
+        textAlign: "center"
+      }
+    }, /*#__PURE__*/React.createElement(Icon, {
+      size: 18,
+      color: s.color,
+      strokeWidth: 1.8
+    }), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 20,
+        fontWeight: 800,
+        color: s.color,
+        margin: "4px 0 2px"
+      }
+    }, cnt), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 9,
+        color: s.color,
+        fontWeight: 600,
+        lineHeight: 1.3
+      }
+    }, s.label), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 9.5,
+        color: s.color,
+        fontWeight: 700,
+        opacity: 0.75,
+        marginTop: 2
+      }
+    }, hideFinance ? "•••" : fmtKc(s.value)));
+  }))));
+}
+
+// ─── SETTINGS ────────────────────────────────────────────────────────────────
+function SettingsView(_ref13) {
+  var user = _ref13.user,
+    calToken = _ref13.calToken,
+    calTokenEmail = _ref13.calTokenEmail,
+    onConnectCal = _ref13.onConnectCal,
+    onCalTokenInvalid = _ref13.onCalTokenInvalid;
+  var items = [{
+    label: "Google přihlášení",
+    desc: "Aktivní – přihlášen přes Google",
+    ok: true
+  }, {
+    label: "Firebase Firestore",
+    desc: "Data synchronizována v reálném čase",
+    ok: true
+  }, {
+    label: "PDF export",
+    desc: "jsPDF – export do PDF aktivní",
+    ok: true
+  }, {
+    label: "Google Drive export",
+    desc: "Připraveno – vyžaduje Drive API scope",
+    ok: false
+  }];
+  var calConnected = !!calToken;
+  var calEmailMismatch = calConnected && calTokenEmail && user && calTokenEmail.toLowerCase() !== (user.email || '').toLowerCase();
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: 18
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: C.surface,
+      border: "1px solid ".concat(C.border),
+      borderRadius: 12,
+      padding: 18,
+      marginBottom: 14
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 13,
+      fontWeight: 700,
+      color: C.text,
+      marginBottom: 6
+    }
+  }, "P\u0159ihl\xE1\u0161en\xFD \xFA\u010Det"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 12
+    }
+  }, user.photoURL && /*#__PURE__*/React.createElement("img", {
+    src: user.photoURL,
+    style: {
+      width: 40,
+      height: 40,
+      borderRadius: "50%"
+    },
+    alt: ""
+  }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 13,
+      fontWeight: 600,
+      color: C.text
+    }
+  }, user.displayName), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      color: C.textLight
+    }
+  }, user.email)))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: C.surface,
+      border: "1px solid ".concat(C.border),
+      borderRadius: 12,
+      padding: 18
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10,
+      fontWeight: 700,
+      color: C.textLight,
+      textTransform: "uppercase",
+      letterSpacing: ".6px",
+      marginBottom: 14
+    }
+  }, "Stav funkc\xED"), items.map(function (item, i) {
+    return /*#__PURE__*/React.createElement("div", {
+      key: i,
+      style: {
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        padding: "12px 0",
+        borderBottom: i < items.length - 1 ? "1px solid ".concat(C.borderLight) : "none"
+      }
+    }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 13,
+        fontWeight: 600,
+        color: C.text
+      }
+    }, item.label), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 11,
+        color: C.textLight
+      }
+    }, item.desc)), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 10,
+        fontWeight: 700,
+        color: item.ok ? C.greenBright : C.amber,
+        background: item.ok ? C.greenBrightPale : C.amberPale,
+        border: "1px solid ".concat(item.ok ? C.greenBright : C.amber, "44"),
+        borderRadius: 20,
+        padding: "3px 10px"
+      }
+    }, item.ok ? "Aktivní" : "Připraveno"));
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: C.surface,
+      border: "1px solid ".concat(C.border),
+      borderRadius: 12,
+      padding: 18,
+      marginTop: 14
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      marginBottom: 14
+    }
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 13,
+      fontWeight: 700,
+      color: C.text
+    }
+  }, "Google Kalend\xE1\u0159"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      color: C.textLight,
+      marginTop: 2
+    }
+  }, calConnected ? "Připojeno – tlačítko 📅 v každé zakázce" : "Nepřipojeno – klikni pro povolení přístupu")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10,
+      fontWeight: 700,
+      color: calConnected ? C.greenBright : C.amber,
+      background: calConnected ? C.greenBrightPale : C.amberPale,
+      border: "1px solid ".concat(calConnected ? C.greenBright : C.amber, "44"),
+      borderRadius: 20,
+      padding: "3px 10px"
+    }
+  }, calConnected ? "Aktivní" : "Nepřipojeno")), !calConnected && /*#__PURE__*/React.createElement("button", {
+    onClick: onConnectCal,
+    style: {
+      width: "100%",
+      padding: "11px",
+      borderRadius: 8,
+      border: "none",
+      background: C.green,
+      color: "#fff",
+      fontSize: 13,
+      fontWeight: 700,
+      cursor: "pointer",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 8
+    }
+  }, /*#__PURE__*/React.createElement(CalendarPlus, {
+    size: 15,
+    color: "#fff",
+    strokeWidth: 2
+  }), "P\u0159ipojit Google Kalend\xE1\u0159"), calConnected && /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12,
+      color: C.textMid,
+      lineHeight: 1.6
+    }
+  }, calTokenEmail && /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12.5,
+      fontWeight: 700,
+      marginBottom: 8,
+      padding: "6px 10px",
+      borderRadius: 6,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 8,
+      color: calEmailMismatch ? "#B91C1C" : C.greenBright,
+      background: calEmailMismatch ? "#FEE2E2" : C.greenBrightPale
+    }
+  }, calEmailMismatch ? "\u26A0\uFE0F Kalend\xE1\u0159 je p\u0159ipojen k \u00FA\u010Dtu ".concat(calTokenEmail, ", ale v appce jsi p\u0159ihl\xE1\u0161en jako ").concat((user === null || user === void 0 ? void 0 : user.email) || "?", " \u2014 to je nejsp\xED\u0161 p\u0159\xED\u010Dina, pro\u010D nevid\xEDte ud\xE1losti tam, kde \u010Dek\xE1te.") : "\u2713 P\u0159ipojeno k \xFA\u010Dtu: ".concat(calTokenEmail), onCalTokenInvalid && /*#__PURE__*/React.createElement("button", {
+    onClick: onCalTokenInvalid,
+    style: {
+      fontSize: 10.5,
+      fontWeight: 700,
+      color: C.textMid,
+      background: "#fff",
+      border: "1px solid ".concat(C.border),
+      borderRadius: 5,
+      padding: "3px 8px",
+      cursor: "pointer",
+      whiteSpace: "nowrap"
+    }
+  }, "Odpojit")), "\u2713 Datum n\xE1v\u0161t\u011Bvy, Datum kontroly, Follow-up 1 a Datum konce slevy se do kalend\xE1\u0159e zapisuj\xED automaticky p\u0159i kliknut\xED na \u201EUlo\u017Eit zm\u011Bny\u201C v editaci zak\xE1zky (pokud je kalend\xE1\u0159 p\u0159ipojen) \u2014 \u017E\xE1dn\xE1 ikona nen\xED pot\u0159eba.", /*#__PURE__*/React.createElement("br", null), "\u2713 Nov\xE1 zak\xE1zka s vypln\u011Bn\xFDm Datem n\xE1v\u0161t\u011Bvy se do kalend\xE1\u0159e zap\xED\u0161e hned p\u0159i vytvo\u0159en\xED.", /*#__PURE__*/React.createElement("br", null), "\u2713 Automatick\xE9 p\u0159ipom\xEDnky: 1 den, 2 hodiny a 30 minut p\u0159ed term\xEDnem.", /*#__PURE__*/React.createElement("br", null), "\u2713 Barva ud\xE1lost\xED: Datum n\xE1v\u0161t\u011Bvy \u0161alv\u011Bjov\xE1 zelen\xE1, Datum kontroly oran\u017Eov\xE1, Follow-up 1 a Follow-up 2 \u017Elut\xE1.", /*#__PURE__*/React.createElement("br", null), "\u2713 P\u0159ipojen\xED z\u016Fst\xE1v\xE1 ulo\u017Een\xE9 na tomto za\u0159\xEDzen\xED (ne jen po dobu otev\u0159en\xE9 z\xE1lo\u017Eky) \u2014 vy\u017Eaduje nov\xE9 p\u0159ipojen\xED jen po cca 50 minut\xE1ch nebo po odhl\xE1\u0161en\xED.", /*#__PURE__*/React.createElement("br", null), "\u2713 V\xFDsledek ulo\u017Een\xED uvid\xED\u0161 jako hl\xE1\u0161ku pod pozn\xE1mkami zak\xE1zky.")));
+}
+
+// ─── HEADER ──────────────────────────────────────────────────────────────────
+var LOGO_ZAK = "data:image/png;base64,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F617GEhn160RKVdlu2GduYTuzjoncrFnp+wAb4oRC9XloCu8WWioPAvgXTw3tl0MMafYpJMHhYhmr/tW4hd0T/PIHemMa8Hd3veErHtamwcxyI/S5m5OnHsM7vm+9/KcvWZm9llleOovm7lM/vfz1hvreNo+fwzdSwNbrRMvPE8LTifNrENrtzW61i9+bXbQ7rubvdafgIgA9xZKfx2uhC7Ad+lxWJcH8Z4eNTmrQkYevb1LF/UaagpzeejPL3Mg2ydFnbj5K6XnWPRTi0DkkSohffIMwaNqmOjJORyddPKki3zLnrcDqTrppJNOvuVG5vGPCPTbcd/SnZ9vVwT5mJyDbl8+wHo9Qrqriwg66aSTTr7l0uUIusilk066ff4tly4i6KSTTjrpDEEnnXTSSSedIeikk0466aQzBJ100kknnXSGoJNOOumkk84QdNJJJ5100hmCTjrppJNOOkPQSSeddNJJZwg66aSTTjr5logFsAnglW4pOumkk06eSFk9jyFYRTV7tZNOOumkk2+bdNBQJ5100klnCDrppJNOOukMQSeddNJJJ50h6KSTTjrppDMEnXTSSSeddIagk0466aSTb5v8/7HBIzVkov0pAAAAAElFTkSuQmCC";
+function Header(_ref14) {
+  var _user$displayName;
+  var year = _ref14.year,
+    onYear = _ref14.onYear,
+    onMenu = _ref14.onMenu,
+    user = _ref14.user,
+    orders = _ref14.orders;
+  var isMobile = useIsMobile();
+  var doPrint = function doPrint() {
+    return window.print();
+  };
+  var doPDF = function doPDF() {
+    return exportPDF(orders, year);
+  };
+  var doSync = function doSync() {
+    return alert("Data jsou synchronizována automaticky přes Firebase Firestore v reálném čase.");
+  };
+  var doBackup = async function doBackup() {
+    try {
+      var uid = user && user.uid;
+      if (!uid) {
+        alert("Nejsi přihlášen.");
+        return;
+      }
+      var userDocSnap = await db.collection("users").doc(uid).get();
+      var userDoc = userDocSnap.exists ? userDocSnap.data() : null;
+      var payload = {
+        app: "goorn-zak",
+        exportedAt: new Date().toISOString(),
+        user: {
+          uid: uid,
+          email: user.email || null
+        },
+        userDoc: userDoc,
+        orders: orders
+      };
+      var json = JSON.stringify(payload, null, 2);
+      var blob = new Blob([json], {
+        type: "application/json"
+      });
+      var url = URL.createObjectURL(blob);
+      var dateStr = new Date().toISOString().slice(0, 10);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "goorn-zak-zaloha-" + dateStr + ".json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      alert("Záloha se nepodařila: " + e.message);
+    }
+  };
+  var doSignOut = function doSignOut() {
+    return auth.signOut();
+  };
+  var hBtn = {
+    width: 30,
+    height: 30,
+    borderRadius: 6,
+    background: C.surfaceAlt,
+    border: "1px solid ".concat(C.border),
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    cursor: "pointer"
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    className: "no-print",
+    style: {
+      height: 52,
+      background: C.surface,
+      borderBottom: "1px solid ".concat(C.border),
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      padding: isMobile ? "0 8px" : "0 14px",
+      gap: isMobile ? 6 : 12,
+      flexShrink: 0
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 10
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    onClick: onMenu,
+    style: hBtn
+  }, /*#__PURE__*/React.createElement(Menu, {
+    size: 14,
+    color: C.textMid
+  })), /*#__PURE__*/React.createElement("img", {
+    src: LOGO_ZAK,
+    alt: "GOORN",
+    className: "no-print",
+    style: {
+      height: isMobile ? 24 : 30,
+      width: "auto",
+      flexShrink: 0
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 2,
+      background: C.surfaceAlt,
+      border: "1px solid ".concat(C.border),
+      borderRadius: 20,
+      padding: "2px 4px"
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    onClick: function onClick() {
+      return onYear(-1);
+    },
+    style: {
+      width: 22,
+      height: 22,
+      borderRadius: 11,
+      border: "none",
+      background: "transparent",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      cursor: "pointer",
+      color: C.textMid
+    }
+  }, /*#__PURE__*/React.createElement(ChevronLeft, {
+    size: 13
+  })), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontWeight: 800,
+      fontSize: 14,
+      color: C.text,
+      minWidth: 32,
+      textAlign: "center"
+    }
+  }, year), /*#__PURE__*/React.createElement("button", {
+    onClick: function onClick() {
+      return onYear(1);
+    },
+    style: {
+      width: 22,
+      height: 22,
+      borderRadius: 11,
+      border: "none",
+      background: "transparent",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      cursor: "pointer",
+      color: C.textMid
+    }
+  }, /*#__PURE__*/React.createElement(ChevronRight, {
+    size: 13
+  })))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 6
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    title: "Tisk",
+    style: hBtn,
+    onClick: doPrint
+  }, /*#__PURE__*/React.createElement(Printer, {
+    size: 13,
+    color: C.textMid
+  })), /*#__PURE__*/React.createElement("button", {
+    title: "St\xE1hnout PDF",
+    style: hBtn,
+    onClick: doPDF
+  }, /*#__PURE__*/React.createElement(FileDown, {
+    size: 13,
+    color: C.textMid
+  })), /*#__PURE__*/React.createElement("button", {
+    title: "Firestore sync \u2013 aktivn\xED",
+    style: hBtn,
+    onClick: doSync
+  }, /*#__PURE__*/React.createElement(Cloud, {
+    size: 13,
+    color: C.greenBright
+  })), /*#__PURE__*/React.createElement("button", {
+    title: "Stáhnout zálohu (JSON)",
+    style: hBtn,
+    onClick: doBackup
+  }, /*#__PURE__*/React.createElement(Save, {
+    size: 13,
+    color: C.textMid
+  })), !isMobile && /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 6,
+      marginLeft: 4,
+      background: C.surfaceAlt,
+      border: "1px solid ".concat(C.border),
+      borderRadius: 20,
+      padding: "3px 4px 3px 4px",
+      cursor: "pointer"
+    },
+    onClick: doSignOut,
+    title: "Odhl\xE1sit se"
+  }, user.photoURL ? /*#__PURE__*/React.createElement("img", {
+    src: user.photoURL,
+    style: {
+      width: 22,
+      height: 22,
+      borderRadius: "50%"
+    },
+    alt: ""
+  }) : /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 22,
+      height: 22,
+      borderRadius: "50%",
+      background: C.green,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center"
+    }
+  }, /*#__PURE__*/React.createElement(User, {
+    size: 11,
+    color: "#fff"
+  })), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 12,
+      fontWeight: 600,
+      color: C.text,
+      paddingRight: 6
+    }
+  }, ((_user$displayName = user.displayName) === null || _user$displayName === void 0 ? void 0 : _user$displayName.split(" ")[0]) || "Uživatel"), /*#__PURE__*/React.createElement(LogOut, {
+    size: 12,
+    color: C.textLight
+  }))));
+}
+
+// ─── SIDEBAR ─────────────────────────────────────────────────────────────────
+var NAV = [{
+  id: "dashboard",
+  label: "Přehled",
+  icon: Home
+}, {
+  id: "orders",
+  label: "Zakázky",
+  icon: Package
+}, {
+  id: "stats",
+  label: "Statistiky",
+  icon: BarChart2
+}, {
+  id: "settings",
+  label: "Nastavení",
+  icon: Settings
+}];
+function useIsMobile() {
+  var st = useState(window.innerWidth <= 640);
+  var isMobile = st[0],
+    setIsMobile = st[1];
+  useEffect(function () {
+    var mq = window.matchMedia("(max-width: 640px)");
+    var onChange = function onChange(e) {
+      setIsMobile(e.matches);
+    };
+    var onResize = function onResize() {
+      setIsMobile(window.innerWidth <= 640);
+    };
+    if (mq.addEventListener) mq.addEventListener("change", onChange);else mq.addListener(onChange);
+    window.addEventListener("resize", onResize);
+    window.addEventListener("orientationchange", onResize);
+    setIsMobile(mq.matches);
+    return function () {
+      if (mq.removeEventListener) mq.removeEventListener("change", onChange);else mq.removeListener(onChange);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("orientationchange", onResize);
+    };
+  }, []);
+  return isMobile;
+}
+function Sidebar(_ref15) {
+  var active = _ref15.active,
+    onChange = _ref15.onChange,
+    open = _ref15.open,
+    user = _ref15.user;
+  var isMobile = useIsMobile();
+  return /*#__PURE__*/React.createElement("div", {
+    className: "no-print",
+    style: isMobile ? {
+      width: open ? 190 : 0,
+      position: "fixed",
+      left: 0,
+      top: 52,
+      bottom: 0,
+      zIndex: 60,
+      background: C.surface,
+      borderRight: open ? "1px solid ".concat(C.border) : "none",
+      boxShadow: open ? "4px 0 18px rgba(0,0,0,0.18)" : "none",
+      display: "flex",
+      flexDirection: "column",
+      transition: "width .2s",
+      overflow: "hidden"
+    } : {
+      width: open ? 190 : 50,
+      flexShrink: 0,
+      background: C.surface,
+      borderRight: "1px solid ".concat(C.border),
+      display: "flex",
+      flexDirection: "column",
+      transition: "width .2s",
+      overflow: "hidden"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: open ? "13px 12px 9px" : "13px 10px 9px",
+      display: "flex",
+      alignItems: "center",
+      gap: 9
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 30,
+      height: 30,
+      borderRadius: 7,
+      background: C.green,
+      flexShrink: 0,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      fontSize: 10,
+      fontWeight: 800,
+      color: "#fff",
+      letterSpacing: "-0.5px"
+    }
+  }, "GO"), open && /*#__PURE__*/React.createElement("div", {
+    style: {
+      lineHeight: 1.15
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontWeight: 800,
+      fontSize: 13,
+      color: C.text,
+      whiteSpace: "nowrap"
+    }
+  }, "GOORN"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 9,
+      color: C.textLight,
+      fontWeight: 500,
+      letterSpacing: ".3px"
+    }
+  }, "Zakázky"))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      height: 1,
+      background: C.borderLight,
+      margin: "0 8px 6px"
+    }
+  }), NAV.map(function (_ref16) {
+    var id = _ref16.id,
+      label = _ref16.label,
+      Icon = _ref16.icon;
+    return /*#__PURE__*/React.createElement("button", {
+      key: id,
+      onClick: function onClick() {
+        return onChange(id);
+      },
+      style: {
+        display: "flex",
+        alignItems: "center",
+        gap: 9,
+        padding: open ? "9px 12px" : "9px 10px",
+        background: active === id ? C.greenPale : "transparent",
+        border: "none",
+        borderLeft: "3px solid ".concat(active === id ? C.green : "transparent"),
+        color: active === id ? C.green : C.textMid,
+        cursor: "pointer",
+        fontSize: 12,
+        fontWeight: active === id ? 700 : 500,
+        transition: "all .12s",
+        width: "100%",
+        textAlign: "left"
+      }
+    }, /*#__PURE__*/React.createElement(Icon, {
+      size: 15,
+      strokeWidth: 1.8,
+      style: {
+        flexShrink: 0
+      }
+    }), open && /*#__PURE__*/React.createElement("span", {
+      style: {
+        whiteSpace: "nowrap"
+      }
+    }, label));
+  }), isMobile && open && user && /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: "auto",
+      borderTop: "1px solid ".concat(C.borderLight),
+      padding: "10px 12px",
+      display: "flex",
+      alignItems: "center",
+      gap: 8
+    }
+  }, user.photoURL ? /*#__PURE__*/React.createElement("img", {
+    src: user.photoURL,
+    style: {
+      width: 26,
+      height: 26,
+      borderRadius: "50%"
+    },
+    alt: ""
+  }) : /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 26,
+      height: 26,
+      borderRadius: "50%",
+      background: C.green,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      color: "#fff",
+      fontSize: 12,
+      fontWeight: 700
+    }
+  }, (user.displayName || "U").charAt(0)), /*#__PURE__*/React.createElement("span", {
+    style: {
+      flex: 1,
+      fontSize: 12,
+      fontWeight: 600,
+      color: C.text,
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      whiteSpace: "nowrap"
+    }
+  }, (user.displayName || "U\u017Eivatel").split(" ")[0]), /*#__PURE__*/React.createElement("button", {
+    onClick: function onClick() {
+      auth.signOut();
+    },
+    title: "Odhl\xE1sit se",
+    style: {
+      border: "1px solid ".concat(C.border),
+      background: C.surfaceAlt,
+      borderRadius: 6,
+      padding: "4px 8px",
+      fontSize: 11,
+      cursor: "pointer",
+      color: C.textMid
+    }
+  }, "Odhl\xE1sit")), open && /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: isMobile ? 0 : "auto",
+      padding: "12px 12px 14px",
+      borderTop: "1px solid ".concat(C.borderLight),
+      fontSize: 9,
+      color: C.textLight,
+      lineHeight: 1.7,
+      textAlign: "center"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontWeight: 700,
+      color: C.brownMid,
+      fontSize: 10
+    }
+  }, "Pro GOORN"), /*#__PURE__*/React.createElement("div", null, "\xA9 \u2076\u2077\u303D\uFE0F & \uD83D\uDD06Claude 2026")));
+}
+
+// ─── LOGIN SCREEN ─────────────────────────────────────────────────────────────
+function LoginScreen(_ref17) {
+  var onLogin = _ref17.onLogin,
+    error = _ref17.error;
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      minHeight: "100vh",
+      background: C.bg,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      padding: 24
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: C.surface,
+      borderRadius: 16,
+      padding: 40,
+      width: "100%",
+      maxWidth: 360,
+      boxShadow: "0 8px 32px rgba(0,0,0,0.12)",
+      textAlign: "center"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 52,
+      height: 52,
+      borderRadius: 12,
+      background: C.green,
+      margin: "0 auto 16px",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      fontSize: 18,
+      fontWeight: 800,
+      color: "#fff",
+      letterSpacing: "-1px"
+    }
+  }, "GO"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontWeight: 800,
+      fontSize: 22,
+      color: C.text,
+      marginBottom: 4
+    }
+  }, "GOORN"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12,
+      color: C.textLight,
+      marginBottom: 28
+    }
+  }, "Prodejn\xED p\u0159ehled zak\xE1zek"), error && /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: C.dangerPale,
+      border: "1px solid ".concat(C.danger, "44"),
+      borderRadius: 8,
+      padding: "8px 12px",
+      fontSize: 12,
+      color: C.danger,
+      marginBottom: 16
+    }
+  }, error), /*#__PURE__*/React.createElement("button", {
+    onClick: onLogin,
+    style: {
+      width: "100%",
+      padding: "12px",
+      borderRadius: 10,
+      border: "none",
+      background: C.green,
+      color: "#fff",
+      fontSize: 14,
+      fontWeight: 700,
+      cursor: "pointer",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 10,
+      marginBottom: 12,
+      boxShadow: "0 3px 12px ".concat(C.green, "44")
+    }
+  }, /*#__PURE__*/React.createElement("svg", {
+    width: "18",
+    height: "18",
+    viewBox: "0 0 18 18"
+  }, /*#__PURE__*/React.createElement("path", {
+    fill: "#fff",
+    d: "M9 3.48c1.69 0 2.83.73 3.48 1.34l2.54-2.48C13.46.89 11.43 0 9 0 5.48 0 2.44 2.02.96 4.96l2.91 2.26C4.6 5.05 6.62 3.48 9 3.48z"
+  }), /*#__PURE__*/React.createElement("path", {
+    fill: "#fff",
+    d: "M17.64 9.2c0-.74-.06-1.28-.19-1.84H9v3.34h4.96c-.1.83-.64 2.08-1.84 2.92l2.84 2.2c1.7-1.57 2.68-3.88 2.68-6.62z"
+  }), /*#__PURE__*/React.createElement("path", {
+    fill: "#fff",
+    d: "M3.88 10.78A5.54 5.54 0 0 1 3.58 9c0-.62.11-1.22.29-1.78L.96 4.96A9 9 0 0 0 0 9c0 1.45.35 2.82.96 4.04l2.92-2.26z"
+  }), /*#__PURE__*/React.createElement("path", {
+    fill: "#fff",
+    d: "M9 18c2.43 0 4.47-.8 5.96-2.18l-2.84-2.2c-.76.53-1.78.9-3.12.9-2.38 0-4.4-1.57-5.12-3.74L.96 13.04C2.44 15.98 5.48 18 9 18z"
+  })), "P\u0159ihl\xE1sit se p\u0159es Google"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10,
+      color: C.textLight,
+      lineHeight: 1.6
+    }
+  }, "Data jsou bezpe\u010Dn\u011B ulo\u017Eena ve Firebase Firestore", /*#__PURE__*/React.createElement("br", null), "Synchronizace v re\xE1ln\xE9m \u010Dase \xB7 Pro GOORN \xA9 \u2076\u2077\u303D\uFE0F")));
+}
+
+// ─── ROOT ─────────────────────────────────────────────────────────────────────
+function App() {
+  var _useState25 = useState(null),
+    _useState26 = _slicedToArray(_useState25, 2),
+    user = _useState26[0],
+    setUser = _useState26[1];
+  var _useState27 = useState(true),
+    _useState28 = _slicedToArray(_useState27, 2),
+    authLoading = _useState28[0],
+    setAuthLoading = _useState28[1];
+  var _useState29 = useState(null),
+    _useState30 = _slicedToArray(_useState29, 2),
+    authError = _useState30[0],
+    setAuthError = _useState30[1];
+  var _useState31 = useState(new Date().getFullYear()),
+    _useState32 = _slicedToArray(_useState31, 2),
+    year = _useState32[0],
+    setYear = _useState32[1];
+  var _useState33 = useState("dashboard"),
+    _useState34 = _slicedToArray(_useState33, 2),
+    view = _useState34[0],
+    setView = _useState34[1];
+  var _useState35 = useState(false),
+    _useState36 = _slicedToArray(_useState35, 2),
+    sidebar = _useState36[0],
+    setSidebar = _useState36[1];
+  var _useState37 = useState(null),
+    _useState38 = _slicedToArray(_useState37, 2),
+    filter = _useState38[0],
+    setFilter = _useState38[1];
+  var _useState39 = useState(function () {
+      return loadStoredCalToken();
+    }),
+    _useState40 = _slicedToArray(_useState39, 2),
+    calToken = _useState40[0],
+    setCalToken = _useState40[1];
+  var _useStateCalEmail = useState(function () {
+      return localStorage.getItem('goorn_cal_tok_email') || null;
+    }),
+    _useStateCalEmail2 = _slicedToArray(_useStateCalEmail, 2),
+    calTokenEmail = _useStateCalEmail2[0],
+    setCalTokenEmail = _useStateCalEmail2[1];
+  var invalidateCalToken = function invalidateCalToken() {
+    localStorage.removeItem('goorn_cal_tok');
+    localStorage.removeItem('goorn_cal_tok_ts');
+    localStorage.removeItem('goorn_cal_tok_email');
+    setCalToken(null);
+    setCalTokenEmail(null);
+  };
+  var _useStateOpenOrder = useState(null),
+    _useStateOpenOrder2 = _slicedToArray(_useStateOpenOrder, 2),
+    openOrderId = _useStateOpenOrder2[0],
+    setOpenOrderId = _useStateOpenOrder2[1];
+  useEffect(function () {
+    var unsub = auth.onAuthStateChanged(function (u) {
+      setUser(u);
+      setAuthLoading(false);
+    });
+    return unsub;
+  }, []);
+  var _useOrders = useOrders(user === null || user === void 0 ? void 0 : user.uid),
+    orders = _useOrders.orders,
+    ready = _useOrders.ready,
+    addOrder = _useOrders.addOrder,
+    updateOrder = _useOrders.updateOrder;
+  useEffect(function () {
+    if (!ready) return;
+    var params = new URLSearchParams(window.location.search);
+    var openOrderParam = params.get("openOrder");
+    if (!openOrderParam) return;
+    var found = orders.find(function (o) {
+      return o.id === openOrderParam;
+    });
+    if (found) {
+      setView("orders");
+      setYear(found.year);
+      setFilter(null);
+      setOpenOrderId(openOrderParam);
+    } else {
+      console.warn("Zakázka s ID " + openOrderParam + " nebyla nalezena.");
+    }
+    window.history.replaceState({}, "", window.location.pathname);
+    // eslint-disable-next-line
+  }, [ready]);
+  var signIn = function signIn() {
+    setAuthError(null);
+    var provider = new firebase.auth.GoogleAuthProvider();
+    auth.signInWithPopup(provider).catch(function (e) {
+      return setAuthError(e.message);
+    });
+  };
+  var connectCalendar = /*#__PURE__*/function () {
+    var _ref18 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee7() {
+      var provider, _result$credential, result, tok, _t3;
+      return _regenerator().w(function (_context7) {
+        while (1) switch (_context7.p = _context7.n) {
+          case 0:
+            provider = new firebase.auth.GoogleAuthProvider();
+            provider.addScope(CAL_SCOPE);
+            _context7.p = 1;
+            _context7.n = 2;
+            return auth.signInWithPopup(provider);
+          case 2:
+            result = _context7.v;
+            tok = (_result$credential = result.credential) === null || _result$credential === void 0 ? void 0 : _result$credential.accessToken;
+            if (tok) {
+              localStorage.setItem('goorn_cal_tok', tok);
+              localStorage.setItem('goorn_cal_tok_ts', String(Date.now()));
+              localStorage.setItem('goorn_cal_tok_email', (result.user && result.user.email) || '');
+              setCalToken(tok);
+              setCalTokenEmail((result.user && result.user.email) || '');
+              // Save token expiry hint to Firestore for UX (not for security)
+              try {
+                db.collection('users').doc(user === null || user === void 0 ? void 0 : user.uid).set({
+                  calTokenAt: new Date().toISOString()
+                }, {
+                  merge: true
+                });
+              } catch (e) {}
+            }
+            _context7.n = 4;
+            break;
+          case 3:
+            _context7.p = 3;
+            _t3 = _context7.v;
+            alert('Nepodařilo se připojit Google Kalendář: ' + _t3.message);
+          case 4:
+            return _context7.a(2);
+        }
+      }, _callee7, null, [[1, 3]]);
+    }));
+    return function connectCalendar() {
+      return _ref18.apply(this, arguments);
+    };
+  }();
+  var handleFilter = function handleFilter(f) {
+    setFilter(f);
+    if (f !== null) setView("orders");
+  };
+  var handleNav = function handleNav(v) {
+    setView(v);
+    if (window.innerWidth <= 640) setSidebar(false);
+    if (v !== "orders") setFilter(null);
+  };
+  var shared = {
+    orders: orders,
+    year: year,
+    filter: filter,
+    onFilter: handleFilter,
+    openOrderId: openOrderId
+  };
+  if (authLoading) return /*#__PURE__*/React.createElement("div", {
+    style: {
+      minHeight: "100vh",
+      background: C.bg,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 14,
+      color: C.textLight
+    }
+  }, "Na\u010D\xEDt\xE1m\u2026"));
+  if (!user) return /*#__PURE__*/React.createElement(LoginScreen, {
+    onLogin: signIn,
+    error: authError
+  });
+  if (!ready) return /*#__PURE__*/React.createElement("div", {
+    style: {
+      minHeight: "100vh",
+      background: C.bg,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 14,
+      color: C.textLight
+    }
+  }, "Synchronizuji data\u2026"));
+  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "print-header"
+  }, "GOORN \xB7 Zak\xE1zky ", year), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "inherit",
+      background: C.bg,
+      minHeight: "100vh",
+      display: "flex",
+      flexDirection: "column",
+      color: C.text
+    }
+  }, /*#__PURE__*/React.createElement(Header, {
+    year: year,
+    onYear: function onYear(d) {
+      return setYear(function (y) {
+        return y + d;
+      });
+    },
+    onMenu: function onMenu() {
+      return setSidebar(function (s) {
+        return !s;
+      });
+    },
+    user: user,
+    orders: orders
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flex: 1,
+      overflow: "hidden",
+      minHeight: "calc(100vh - 52px)"
+    }
+  }, /*#__PURE__*/React.createElement(Sidebar, {
+    active: view,
+    onChange: handleNav,
+    open: sidebar,
+    user: user
+  }), /*#__PURE__*/React.createElement("main", {
+    style: {
+      flex: 1,
+      overflowY: "auto"
+    }
+  }, view === "dashboard" && /*#__PURE__*/React.createElement(Dashboard, shared), view === "orders" && /*#__PURE__*/React.createElement(OrdersView, _extends({}, shared, {
+    onUpdate: updateOrder,
+    onAdd: addOrder,
+    calToken: calToken,
+    onConnectCal: connectCalendar,
+    onCalTokenInvalid: invalidateCalToken
+  })), view === "stats" && /*#__PURE__*/React.createElement(Stats, {
+    orders: orders,
+    year: year
+  }), view === "settings" && /*#__PURE__*/React.createElement(SettingsView, {
+    user: user,
+    calToken: calToken,
+    calTokenEmail: calTokenEmail,
+    onConnectCal: connectCalendar,
+    onCalTokenInvalid: invalidateCalToken
+  })))));
+}
+
+// Show app after React hydrates
+var rootEl = document.getElementById("root");
+rootEl.style.display = "block";
+document.getElementById("loading").style.display = "none";
+ReactDOM.createRoot(rootEl).render(/*#__PURE__*/React.createElement(App, null));
+})();
+</script>
+</body>
+</html>
