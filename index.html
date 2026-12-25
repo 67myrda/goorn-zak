@@ -4424,6 +4424,7 @@ function Header(_ref14) {
   var year = _ref14.year,
     onYear = _ref14.onYear,
     onMenu = _ref14.onMenu,
+    nextCount = _ref14.nextCount,
     user = _ref14.user,
     orders = _ref14.orders;
   var isMobile = useIsMobile();
@@ -4507,11 +4508,30 @@ function Header(_ref14) {
     }
   }, /*#__PURE__*/React.createElement("button", {
     onClick: onMenu,
-    style: hBtn
+    "aria-label": "Menu",
+    style: _objectSpread(_objectSpread({}, hBtn), {}, {
+      position: "relative"
+    })
   }, /*#__PURE__*/React.createElement(Menu, {
     size: 14,
     color: C.textMid
-  })), /*#__PURE__*/React.createElement("img", {
+  }), nextCount > 0 && /*#__PURE__*/React.createElement("span", {
+    style: {
+      position: "absolute",
+      top: -5,
+      right: -6,
+      minWidth: 16,
+      height: 16,
+      borderRadius: 8,
+      background: C.danger,
+      color: "#fff",
+      fontSize: 10,
+      fontWeight: 700,
+      lineHeight: "16px",
+      textAlign: "center",
+      padding: "0 3px"
+    }
+  }, nextCount)), /*#__PURE__*/React.createElement("img", {
     src: LOGO_ZAK,
     alt: "GOORN",
     className: "no-print",
@@ -4656,6 +4676,155 @@ function Header(_ref14) {
   }))));
 }
 
+// ─── NA ŘADĚ (co čeká, napříč roky) ─────────────────────────────────────────────
+var NEXT_LABEL = "Na řadě"; // název záložky – stačí změnit tady
+var ListChecks = I([["path", { key: 0, d: "m3 17 2 2 4-4" }], ["path", { key: 1, d: "m3 7 2 2 4-4" }], ["path", { key: 2, d: "M13 6h8" }], ["path", { key: 3, d: "M13 12h8" }], ["path", { key: 4, d: "M13 18h8" }]]);
+var NEXT_OPEN = ["call", "agreed", "thinking", "followup", "future", "other"];
+function localToday() {
+  var d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function dayDiff(a, b) {
+  return Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 86400000);
+}
+function readDue2Threshold() {
+  try {
+    var v = parseInt(localStorage.getItem(DUE2_THRESHOLD_KEY), 10);
+    return isNaN(v) ? 10 : v;
+  } catch (e) {
+    return 10;
+  }
+}
+// Jen čte. Vrátí zakázky rozdělené do skupin podle toho, kdy je potřeba něco udělat.
+function buildNext(orders, today, threshold) {
+  var g = { over: [], today: [], week: [], soon: [], later: [], nodate: [], noreview: [] };
+  orders.forEach(function (o) {
+    var isOpen = NEXT_OPEN.indexOf(o.processStatus) >= 0;
+    var isReal = o.processStatus === "real";
+    if (!isOpen && !isReal) return;
+    var fin = finIdOf(o);
+    var r = []; // důvody: { d: datum, t: text }
+    var add = function (d, t) { if (d) r.push({ d: d, t: t }); };
+    if (isOpen) {
+      if (o.visitDate && o.visitDate >= today) add(o.visitDate, "Návštěva" + (o.visitTime ? " v " + o.visitTime : ""));
+      else if (o.processStatus === "agreed") add(o.visitDate, "Zapsat výsledek návštěvy");
+      add(o.followup1Date, "Follow-up");
+      if (o.followup2Date && (o.followup2Date >= today || o.processStatus !== "future")) add(o.followup2Date, "Konec slevy");
+    } else {
+      if (o.installDate && o.installDate >= today) add(o.installDate, "Instalace");
+      if (o.followup1Date && o.followup1Date >= today) add(o.followup1Date, "Follow-up");
+      if (fin !== "paidAll") add(o.reviewDate, "Kontrola");
+      if (fin === "due1") add(today, "Vyfakturovat 1. část");
+      if (fin === "due2") add(today, "Vyfakturovat 2. část");
+      if (isDue2Eligible(o, threshold)) add(today, "Nárok na 2. část (" + threshold + "+ měsíců od instalace)");
+    }
+    r.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
+    var item = { o: o, r: r };
+    if (r.length === 0) {
+      if (isOpen) g.nodate.push(item);
+    } else {
+      var n = dayDiff(today, r[0].d);
+      g[n < 0 ? "over" : n === 0 ? "today" : n <= 7 ? "week" : n <= 60 ? "soon" : "later"].push(item);
+    }
+    if (isReal && fin === "paid1" && !o.reviewDate) g.noreview.push(item);
+  });
+  var byDate = function (a, b) { return a.r[0].d < b.r[0].d ? -1 : a.r[0].d > b.r[0].d ? 1 : b.o.num - a.o.num; };
+  var byNum = function (a, b) { return b.o.year - a.o.year || b.o.num - a.o.num; };
+  ["over", "today", "week", "soon", "later"].forEach(function (k) { g[k].sort(byDate); });
+  g.nodate.sort(byNum);
+  g.noreview.sort(byNum);
+  g.count = g.over.length + g.today.length;
+  return g;
+}
+function whenText(d, today) {
+  var n = dayDiff(today, d);
+  if (n === 0) return "dnes";
+  if (n === 1) return "zítra";
+  if (n === -1) return "včera";
+  if (n < 0) return n >= -60 ? "před " + -n + " dny" : "před " + Math.round(-n / 30.4) + " měsíci";
+  return n <= 4 ? "za " + n + " dny" : n <= 60 ? "za " + n + " dní" : "za " + Math.round(n / 30.4) + (Math.round(n / 30.4) < 5 ? " měsíce" : " měsíců");
+}
+function dateFull(d, today) {
+  return fmtDate(d) + (d.slice(0, 4) !== today.slice(0, 4) ? " " + d.slice(0, 4) : "");
+}
+function openMapy(city) {
+  var enc = encodeURIComponent((city || "").trim());
+  if (!enc) return;
+  var fallback = "https://mapy.com/?q=" + enc;
+  window.location.href = /Android/i.test(navigator.userAgent) ? "intent://mapy.com/?q=" + enc + "#Intent;scheme=https;package=cz.seznam.mapy;S.browser_fallback_url=" + encodeURIComponent(fallback) + ";end" : fallback;
+}
+function NextCard(props) {
+  var e = React.createElement;
+  var o = props.item.o, r = props.item.r, today = props.today, tone = props.tone;
+  var st = procById[o.processStatus] || PROC[0];
+  var phone = (o.phone || "").replace(/\s+/g, "");
+  var note = (o.notes || "").split("\n").filter(function (x) { return x.trim(); })[0] || "";
+  var act = function (label, fn) {
+    return e("button", {
+      key: label,
+      onClick: function (ev) { ev.stopPropagation(); fn(); },
+      style: { flex: 1, minHeight: 40, border: "1px solid " + C.border, background: C.surfaceAlt, borderRadius: 8, fontSize: 12, fontWeight: 600, color: C.textMid, cursor: "pointer" }
+    }, label);
+  };
+  var acts = [];
+  if (phone) {
+    acts.push(act("Zavolat", function () { window.location.href = "tel:" + phone; }));
+    acts.push(act("SMS", function () { window.location.href = "sms:" + phone; }));
+  }
+  if ((o.city || "").trim()) acts.push(act("Navigovat", function () { openMapy(o.city); }));
+  return e("div", {
+    onClick: function () { props.onOpen(o); },
+    style: { background: C.surface, border: "1px solid " + C.border, borderRadius: 10, padding: "11px 12px", display: "flex", flexDirection: "column", gap: 8, cursor: "pointer" }
+  }, e("div", { style: { display: "flex", gap: 10, alignItems: "flex-start" } },
+    e("div", { title: st.label, style: { width: 32, height: 32, borderRadius: 8, background: st.pale, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 } }, e(st.icon, { size: 16, color: st.color })),
+    e("div", { style: { flex: 1, minWidth: 0 } },
+      e("div", { style: { fontSize: 14, fontWeight: 700, color: C.text, overflowWrap: "anywhere" } }, (o.name || "").trim() || "Bez jména"),
+      e("div", { style: { fontSize: 12, color: C.textMid, overflowWrap: "anywhere" } }, o.city)),
+    e("div", { style: { fontSize: 11, color: C.textMid, whiteSpace: "nowrap" } }, (o.num ? "#" + o.num : "XX") + " / " + o.year)),
+  props.missing ? e("div", { style: { fontSize: 12, color: C.textMid } }, o.installDate ? "Instalace " + dateFull(o.installDate, today) : "Chybí i datum instalace") : r.length > 0 && e("div", { style: { display: "flex", flexDirection: "column", gap: 3 } }, r.map(function (x, i) {
+    var past = x.d < today;
+    return e("div", { key: i, style: { fontSize: 12.5, display: "flex", gap: 6, flexWrap: "wrap", color: past ? C.danger : x.d === today ? tone : C.text } },
+      e("span", { style: { fontWeight: 700 } }, x.t),
+      x.t.indexOf("Nárok") !== 0 && x.t.indexOf("Vyfakt") !== 0 && e("span", null, dateFull(x.d, today) + " · " + whenText(x.d, today)));
+  })),
+  note && e("div", { style: { fontSize: 12, color: C.textMid, lineHeight: 1.4, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", overflowWrap: "anywhere" } }, note),
+  acts.length > 0 && e("div", { style: { display: "flex", gap: 6 } }, acts));
+}
+function NextView(props) {
+  var e = React.createElement;
+  var threshold = readDue2Threshold();
+  var today = localToday();
+  var g = buildNext(props.orders, today, threshold);
+  var st = useState({ later: true, noreview: true });
+  var closed = st[0], setClosed = st[1];
+  var groups = [
+    { k: "over", t: "Po termínu", c: C.danger },
+    { k: "today", t: "Dnes", c: C.green },
+    { k: "week", t: "Příštích 7 dní", c: C.orange },
+    { k: "soon", t: "Do dvou měsíců", c: C.brown },
+    { k: "nodate", t: "Čeká bez termínu", c: C.slate },
+    { k: "later", t: "Později", c: C.brown },
+    { k: "noreview", t: "Realizace bez data kontroly", c: C.amber }
+  ];
+  return e("div", { style: { padding: 18, display: "flex", flexDirection: "column", gap: 16, maxWidth: 760 } },
+    e("div", null,
+      e("div", { style: { fontSize: 18, fontWeight: 800, color: C.text } }, NEXT_LABEL),
+      e("div", { style: { fontSize: 12, color: C.textMid } }, "Všechny roky · klepnutím otevřeš zakázku")),
+    g.count === 0 && e("div", { style: { background: C.greenPale, borderRadius: 10, padding: "12px 14px", fontSize: 13, color: C.text } }, "Na dnešek nic nečeká a nic není po termínu."),
+    groups.filter(function (x) { return g[x.k].length > 0; }).map(function (x) {
+      var isClosed = !!closed[x.k];
+      return e("section", { key: x.k, style: { display: "flex", flexDirection: "column", gap: 8 } },
+        e("button", {
+          "aria-expanded": !isClosed,
+          onClick: function () { setClosed(function (c) { var n = Object.assign({}, c); n[x.k] = !c[x.k]; return n; }); },
+          style: { display: "flex", alignItems: "center", gap: 8, minHeight: 40, background: "none", border: "none", padding: 0, cursor: "pointer", textAlign: "left", color: x.c, fontSize: 13, fontWeight: 700 }
+        }, e(isClosed ? ChevronRight : ChevronDown, { size: 15 }), x.t, e("span", { style: { background: x.c, color: "#fff", borderRadius: 10, padding: "1px 8px", fontSize: 11 } }, g[x.k].length)),
+        !isClosed && g[x.k].map(function (it) {
+          return e(NextCard, { key: it.o.id, item: it, today: today, tone: x.c, onOpen: props.onOpen, missing: x.k === "noreview" });
+        }));
+    }));
+}
+
 // ─── SIDEBAR ─────────────────────────────────────────────────────────────────
 var NAV = [{
   id: "dashboard",
@@ -4665,6 +4834,10 @@ var NAV = [{
   id: "orders",
   label: "Zakázky",
   icon: Package
+}, {
+  id: "next",
+  label: NEXT_LABEL,
+  icon: ListChecks
 }, {
   id: "stats",
   label: "Statistiky",
@@ -4702,6 +4875,7 @@ function Sidebar(_ref15) {
   var active = _ref15.active,
     onChange = _ref15.onChange,
     open = _ref15.open,
+    nextCount = _ref15.nextCount,
     user = _ref15.user;
   var isMobile = useIsMobile();
   return /*#__PURE__*/React.createElement("div", {
@@ -4811,7 +4985,26 @@ function Sidebar(_ref15) {
       style: {
         whiteSpace: "nowrap"
       }
-    }, label));
+    }, label), id === "next" && nextCount > 0 && /*#__PURE__*/React.createElement("span", {
+      style: open ? {
+        marginLeft: "auto",
+        background: C.danger,
+        color: "#fff",
+        borderRadius: 10,
+        padding: "1px 7px",
+        fontSize: 11,
+        fontWeight: 700
+      } : {
+        marginLeft: -12,
+        marginTop: -14,
+        background: C.danger,
+        color: "#fff",
+        borderRadius: 8,
+        padding: "0 4px",
+        fontSize: 9,
+        fontWeight: 700
+      }
+    }, nextCount));
   }), isMobile && open && user && /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: "auto",
@@ -5129,7 +5322,15 @@ function App() {
     setFilter(f);
     if (f !== null) setView("orders");
   };
+  var openFromNext = function openFromNext(o) {
+    setYear(o.year);
+    setFilter(null);
+    setOpenOrderId(o.id);
+    setView("orders");
+  };
+  var nextCount = buildNext(orders, localToday(), readDue2Threshold()).count;
   var handleNav = function handleNav(v) {
+    setOpenOrderId(null);
     setView(v);
     if (window.innerWidth <= 640) setSidebar(false);
     if (v !== "orders") setFilter(null);
@@ -5191,6 +5392,7 @@ function App() {
         return y + d;
       });
     },
+    nextCount: nextCount,
     onMenu: function onMenu() {
       return setSidebar(function (s) {
         return !s;
@@ -5209,6 +5411,7 @@ function App() {
     active: view,
     onChange: handleNav,
     open: sidebar,
+    nextCount: nextCount,
     user: user
   }), /*#__PURE__*/React.createElement("main", {
     style: {
@@ -5221,7 +5424,10 @@ function App() {
     calToken: calToken,
     onConnectCal: connectCalendar,
     onCalTokenInvalid: invalidateCalToken
-  })), view === "stats" && /*#__PURE__*/React.createElement(Stats, {
+  })), view === "next" && /*#__PURE__*/React.createElement(NextView, {
+    orders: orders,
+    onOpen: openFromNext
+  }), view === "stats" && /*#__PURE__*/React.createElement(Stats, {
     orders: orders,
     year: year
   }), view === "settings" && /*#__PURE__*/React.createElement(SettingsView, {
